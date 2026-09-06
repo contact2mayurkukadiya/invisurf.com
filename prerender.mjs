@@ -55,21 +55,49 @@ for (const route of routes) {
     const { html: appHtml, head: headTags } = render(route);
     const rendered = injectSsrHtml(template, appHtml, headTags);
 
+    // Write route/index.html
     const relativePath = route === '/' ? 'index.html' : path.join(route.slice(1), 'index.html');
-
-    // Write to clientDist
     const clientDest = path.join(clientDist, relativePath);
     fs.mkdirSync(path.dirname(clientDest), { recursive: true });
     fs.writeFileSync(clientDest, rendered);
 
-    // Also write to rootDist
     const rootDest = path.join(rootDist, relativePath);
     fs.mkdirSync(path.dirname(rootDest), { recursive: true });
     fs.writeFileSync(rootDest, rendered);
+
+    // Also write route.html (e.g. features.html) for hosting environments that match direct filenames
+    if (route !== '/') {
+      const cleanFileName = `${route.slice(1)}.html`;
+      fs.writeFileSync(path.join(clientDist, cleanFileName), rendered);
+      fs.writeFileSync(path.join(rootDist, cleanFileName), rendered);
+    }
 
     console.log(`[prerender] Rendered SSR page: ${route} -> ${relativePath}`);
   } catch (err) {
     console.error(`[prerender] Failed to prerender ${route}:`, err);
   }
 }
+
+// CRITICAL FOR VERCEL & STATIC HOSTING:
+// Copy dist/client/assets into dist/assets so stylesheets and JS bundles are present in dist/
+const clientAssetsDir = path.join(clientDist, 'assets');
+const rootAssetsDir = path.join(rootDist, 'assets');
+if (fs.existsSync(clientAssetsDir)) {
+  fs.mkdirSync(rootAssetsDir, { recursive: true });
+  fs.cpSync(clientAssetsDir, rootAssetsDir, { recursive: true });
+  console.log('[prerender] Copied client assets to dist/assets successfully.');
+}
+
+// Copy public assets from dist/client to dist root (e.g. svg icons, robots.txt, sitemap.xml)
+const clientFiles = fs.readdirSync(clientDist);
+for (const file of clientFiles) {
+  const src = path.join(clientDist, file);
+  const dest = path.join(rootDist, file);
+  const stat = fs.statSync(src);
+  if (stat.isFile() && !fs.existsSync(dest)) {
+    fs.copyFileSync(src, dest);
+  }
+}
+console.log('[prerender] Copied client root files to dist root successfully.');
+
 console.log('[prerender] SSR prerendering completed successfully.');
