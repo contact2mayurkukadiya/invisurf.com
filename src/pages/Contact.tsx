@@ -64,7 +64,7 @@ export default function Contact({ onAddContact }: ContactProps) {
   };
 
   return (
-    <div className="bg-[#0A0A0A] min-h-screen text-[#F8F8F8] font-sans relative pb-20 overflow-x-hidden">
+    <div className="relative pb-20">
       <SEO 
         title="Contact Us - InviSurf Support & Inquiries" 
         description="Get in touch with the InviSurf team for trial questions, software deployment inquiries, and feedback. Send us a message directly."

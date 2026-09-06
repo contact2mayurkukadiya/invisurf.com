@@ -5,7 +5,7 @@ import Logo from '../components/Logo';
 
 export default function PrivacyPolicy() {
   return (
-    <div className="bg-[#0A0A0A] min-h-screen text-[#F8F8F8] font-sans relative pb-24 overflow-x-hidden">
+    <div className="relative pb-24">
       <SEO 
         title="Privacy Policy - InviSurf Browser" 
         description="InviSurf Privacy Policy: Zero telemetry, no data collection, and 100% local computer storage. We respect your complete privacy."

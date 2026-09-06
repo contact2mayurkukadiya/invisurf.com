@@ -10,7 +10,7 @@ interface FeaturesPageProps {
 
 export default function FeaturesPage({ onNavigate }: FeaturesPageProps) {
   return (
-    <div className="bg-[#0A0A0A] min-h-screen text-[#F8F8F8] font-sans relative pb-20 overflow-x-hidden">
+    <div className="relative pb-20">
       <SEO 
         title="InviSurf Browser Features - Invisible & Ghost Windows, Themes, Privacy" 
         description="Explore InviSurf browser features: Invisible window protection during screen share, focus-free Ghost Windows, infinite history, multi-theme personalization, and cookie management."

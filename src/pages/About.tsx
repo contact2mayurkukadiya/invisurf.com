@@ -4,7 +4,7 @@ import Logo from '../components/Logo';
 
 export default function About() {
   return (
-    <div className="bg-[#0A0A0A] min-h-screen text-[#F8F8F8] font-sans relative overflow-x-hidden">
+    <div className="relative">
       
       <SEO 
         title="About InviSurf - Our Mission for Private Browsing & Peace of Mind" 

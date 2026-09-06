@@ -94,7 +94,7 @@ export default function Download() {
   const currentBuild = builds[selectedOS];
 
   return (
-    <div className="bg-[#0A0A0A] min-h-screen text-[#F8F8F8] font-sans relative pb-20 overflow-x-hidden">
+    <div className="relative pb-20">
       <SEO 
         title="Download InviSurf Free Trial - Windows & macOS Builds" 
         description="Download the InviSurf trial version for Windows and macOS. Shield your active browsing windows from Zoom, Microsoft Teams, Google Meet, and OBS Studio screen sharing."

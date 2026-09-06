@@ -55,7 +55,7 @@ export default function Home({ onNavigate }: HomeProps) {
   ];
 
   return (
-    <div className="bg-[#0A0A0A] min-h-screen text-[#F8F8F8] font-sans relative overflow-x-hidden">
+    <div className="relative">
       
       {/* SEO Metadata */}
       <SEO 

@@ -16,7 +16,7 @@ export default function ReleaseNotes() {
   const releases: ReleaseItem[] = releasesData;
 
   return (
-    <div className="bg-[#0A0A0A] min-h-screen text-[#F8F8F8] font-sans relative pb-24 overflow-x-hidden">
+    <div className="relative pb-24">
       <SEO 
         title="Release Notes - InviSurf Browser Version History" 
         description="Explore the latest updates, features, and improvements across InviSurf browser releases."

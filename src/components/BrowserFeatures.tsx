@@ -211,7 +211,7 @@ export default function BrowserFeatures() {
       </div>
 
       {/* Category Filter Pills */}
-      <div className="flex items-center justify-center gap-2 mb-10 overflow-x-auto pb-2">
+      <div className="flex flex-wrap items-center justify-center gap-2 mb-10 pb-2">
         <button
           onClick={() => setActiveTab('all')}
           className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
