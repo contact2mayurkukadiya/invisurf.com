@@ -9,8 +9,17 @@ import Contact from './pages/Contact';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import ReleaseNotes from './pages/ReleaseNotes';
 
-export default function App() {
+interface AppProps {
+  initialPath?: string;
+}
+
+export default function App({ initialPath }: AppProps = {}) {
   const [currentPath, setCurrentPath] = useState<string>(() => {
+    if (initialPath) {
+      if (initialPath === '/screenshots') return '/features';
+      if (initialPath === '/releases') return '/release-notes';
+      return initialPath;
+    }
     if (typeof window !== 'undefined' && window.location.pathname) {
       const p = window.location.pathname;
       if (['/', '/features', '/screenshots', '/download', '/about', '/contact', '/privacy', '/release-notes', '/releases'].includes(p)) {
