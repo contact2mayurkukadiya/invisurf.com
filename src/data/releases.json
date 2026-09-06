@@ -1,0 +1,38 @@
+[
+  {
+    "version": "v2.2.0",
+    "date": "September 2026",
+    "tag": "Latest",
+    "title": "Ghost Windows & Multi-Theme Update",
+    "points": [
+      "Added Ghost Windows: floating windows that stay always on top of your screen without taking focus away from your active apps.",
+      "Introduced Multi-Theme settings: easily switch between Elegant Dark mode, Crisp Light mode, and custom accent highlights.",
+      "Improved screen-share invisibility: enhanced protection against accidental window capture during live video calls and recordings.",
+      "Added Visual Lens search: right-click or drag any web image to quickly find similar photos, sources, and related products.",
+      "Added multi-search engine support: seamless switching between Google, DuckDuckGo, Bing, and Brave directly from the address bar."
+    ]
+  },
+  {
+    "version": "v2.1.0",
+    "date": "August 2026",
+    "tag": "Stable",
+    "title": "Infinite History & Cookie Management",
+    "points": [
+      "Introduced Infinite History: unlimited browsing timeline storage with instant keyword search to find any past webpage in seconds.",
+      "Added simple cookie management: clear website cookies, view site data, and block unwanted web trackers with a single click.",
+      "Added Incognito Windows: fresh zero-trace browsing sessions that automatically clear all cookies, history, and temporary files upon closing.",
+      "Enhanced tab management with smooth tab dragging, tear-off, and tab pinning for essential websites."
+    ]
+  },
+  {
+    "version": "v2.0.0",
+    "date": "July 2026",
+    "tag": "Initial Trial",
+    "title": "InviSurf Desktop Trial Release",
+    "points": [
+      "Initial launch of the InviSurf free trial version for Windows 10/11 and macOS.",
+      "Core screen protection: complete exclusion from Zoom, Microsoft Teams, Google Meet, and screen recording tools.",
+      "Everyday browser essentials: fast downloads manager, bookmarks bar, custom page zoom, and standard keyboard shortcuts."
+    ]
+  }
+]

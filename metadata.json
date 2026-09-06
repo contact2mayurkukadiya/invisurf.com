@@ -1,0 +1,6 @@
+{
+  "name": "InviSurf - The Invisible Browser",
+  "description": "InviSurf shields your browsing window from Zoom, Teams, Google Meet, and screen recorders. Download the free trial for Windows & Mac. Full version coming soon.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
