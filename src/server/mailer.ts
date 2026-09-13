@@ -380,11 +380,16 @@ export async function sendInquiryEmail(data: InquiryData): Promise<MailResult> {
 
   try {
     const transporter = nodemailer.createTransport({
-      service: 'gmail',
+      host: 'smtp.gmail.com',
+      port: 465,
+      secure: true,
       auth: {
         user: fromEmail,
         pass: appPassword,
       },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
     });
 
     const emailSubject = `Inquiry from ${email.trim()}`;
@@ -412,10 +417,24 @@ export async function sendInquiryEmail(data: InquiryData): Promise<MailResult> {
       messageId: info.messageId,
     };
   } catch (error: any) {
-    console.error('[InviSurf Mailer] Error sending email via Gmail SMTP:', error);
+    console.error('[InviSurf Mailer] Error sending email via Gmail SMTP:', {
+      code: error?.code,
+      command: error?.command,
+      response: error?.response,
+      responseCode: error?.responseCode,
+      message: error?.message,
+    });
+
+    let friendlyMessage = error?.message || 'Failed to transmit inquiry via email service.';
+    if (error?.code === 'EAUTH' || error?.responseCode === 535) {
+      friendlyMessage = 'Gmail authentication failed. Please check that your 16-character Google App Password in Vercel is correct.';
+    } else if (error?.code === 'ESOCKET' || error?.code === 'ETIMEDOUT') {
+      friendlyMessage = 'Email server connection timed out. Please check your network or try again.';
+    }
+
     return {
       success: false,
-      message: error?.message || 'Failed to transmit inquiry via email service.',
+      message: friendlyMessage,
     };
   }
 }
