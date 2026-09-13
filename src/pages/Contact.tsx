@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mail, CheckCircle, Send, Shield, Lock, Copy, Check, MessageSquare, ArrowRight } from 'lucide-react';
+import { Mail, CheckCircle, Send, Shield, Lock, Copy, Check, MessageSquare, ArrowRight, AlertCircle } from 'lucide-react';
 import SEO from '../seo';
 import Logo from '../components/Logo';
 
@@ -14,47 +14,58 @@ export default function Contact({ onAddContact }: ContactProps) {
   const [description, setDescription] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [submittedEmail, setSubmittedEmail] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const targetEmail = 'invisibalsurface@gmail.com';
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !email || !subject || !description) return;
 
     setIsLoading(true);
+    setErrorMessage(null);
 
-    setTimeout(() => {
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          subject: subject.trim(),
+          description: description.trim(),
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (response.ok && data.success) {
+        setSubmittedEmail(email.trim());
+        setIsSuccess(true);
+
+        if (onAddContact) {
+          onAddContact(name, email, subject, description);
+        }
+
+        // Clear input fields
+        setName('');
+        setEmail('');
+        setSubject('');
+        setDescription('');
+      } else {
+        const message = data.message || 'Failed to transmit inquiry. Please check your connection or try again later.';
+        setErrorMessage(message);
+      }
+    } catch (err: any) {
+      console.error('Contact submission error:', err);
+      setErrorMessage('A network error occurred while sending your inquiry. Please try again.');
+    } finally {
       setIsLoading(false);
-      setIsSuccess(true);
-
-      if (onAddContact) {
-        onAddContact(name, email, subject, description);
-      }
-
-      // Generate mailto link to guarantee delivery to the owner's email address
-      const mailtoUrl = `mailto:${targetEmail}?subject=${encodeURIComponent(`[InviSurf Inquiry] ${subject}`)}&body=${encodeURIComponent(
-        `Name: ${name}\nEmail: ${email}\nSubject: ${subject}\n\nDescription:\n${description}`
-      )}`;
-      
-      try {
-        const link = document.createElement('a');
-        link.href = mailtoUrl;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      } catch (err) {
-        console.log('Mailto link opened', err);
-      }
-
-      // Clear fields
-      setName('');
-      setEmail('');
-      setSubject('');
-      setDescription('');
-    }, 900);
+    }
   };
 
   const handleCopyEmail = () => {
@@ -81,9 +92,6 @@ export default function Contact({ onAddContact }: ContactProps) {
           {/* Left Column: Context & Direct Contact Details */}
           <div className="lg:col-span-5 space-y-6">
             <div className="space-y-3">
-              <div className="flex items-center gap-2 mb-2">
-                <Logo size={32} />
-              </div>
               <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
                 Get in Touch with InviSurf
               </h1>
@@ -152,7 +160,7 @@ export default function Contact({ onAddContact }: ContactProps) {
                 <div className="space-y-2 max-w-sm">
                   <h3 className="text-white font-bold text-xl">Inquiry Sent Successfully!</h3>
                   <p className="text-zinc-400 text-xs leading-relaxed">
-                    Your message has been dispatched to <strong className="text-zinc-200">{targetEmail}</strong>. We have also opened your email client to ensure instant delivery.
+                    Our team will review your message and reply to <strong className="text-purple-300">{submittedEmail || 'your email'}</strong>.
                   </p>
                 </div>
                 <button
@@ -167,8 +175,19 @@ export default function Contact({ onAddContact }: ContactProps) {
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="border-b border-white/5 pb-4 mb-2">
                   <h2 className="text-white font-bold text-lg">Send a Message</h2>
-                  <p className="text-zinc-400 text-xs mt-0.5">Fill in the details below to reach out.</p>
+                  <p className="text-zinc-400 text-xs mt-0.5">Fill in the details below to reach out directly.</p>
                 </div>
+
+                {/* Error Banner */}
+                {errorMessage && (
+                  <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-xs text-red-300 flex items-start gap-3">
+                    <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+                    <div className="space-y-1">
+                      <div className="font-semibold text-red-200">Notice</div>
+                      <div className="leading-relaxed text-[11px] text-red-300">{errorMessage}</div>
+                    </div>
+                  </div>
+                )}
 
                 {/* 1. Name */}
                 <div className="space-y-1.5">
@@ -243,7 +262,7 @@ export default function Contact({ onAddContact }: ContactProps) {
                   {isLoading ? (
                     <span className="flex items-center gap-2">
                       <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      <span>Transmitting Inquiry...</span>
+                      <span>Sending...</span>
                     </span>
                   ) : (
                     <span className="flex items-center gap-2">
@@ -252,10 +271,6 @@ export default function Contact({ onAddContact }: ContactProps) {
                     </span>
                   )}
                 </button>
-
-                <p className="text-[11px] text-zinc-400 text-center font-mono">
-                  Direct recipient: {targetEmail}
-                </p>
               </form>
             )}
 

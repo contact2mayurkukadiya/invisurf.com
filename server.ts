@@ -1,7 +1,9 @@
+import 'dotenv/config';
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
 import { createServer as createViteServer } from 'vite';
+import { sendInquiryEmail } from './src/server/mailer';
 
 async function startServer() {
   const app = express();
@@ -20,16 +22,35 @@ async function startServer() {
   });
 
   // Contact form submission API
-  app.post('/api/contact', (req, res) => {
+  app.post('/api/contact', async (req, res) => {
     const { name, email, subject, description } = req.body || {};
-    console.log('Contact inquiry received via API:', {
-      name,
-      email,
-      subject,
-      description,
-      recipient: 'invisibalsurface@gmail.com'
-    });
-    res.json({ success: true, message: 'Inquiry received successfully' });
+
+    if (!name || !email || !subject || !description) {
+      return res.status(400).json({
+        success: false,
+        message: 'All fields (name, email, subject, description) are required.'
+      });
+    }
+
+    try {
+      const result = await sendInquiryEmail({ name, email, subject, description });
+      if (!result.success) {
+        // Return 503 if email service is not configured with app password yet, or 400 for bad input
+        const statusCode = result.message.includes('GMAIL_APP_PASSWORD') ? 503 : 400;
+        return res.status(statusCode).json(result);
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: 'Inquiry transmitted successfully to invisibalsurface@gmail.com'
+      });
+    } catch (err: any) {
+      console.error('[API /api/contact] Internal Error:', err);
+      return res.status(500).json({
+        success: false,
+        message: 'An unexpected error occurred while sending your inquiry.'
+      });
+    }
   });
 
   // Sitemap & Robots handlers with strict content-type headers
