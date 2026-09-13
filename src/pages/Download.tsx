@@ -106,9 +106,6 @@ export default function Download() {
 
       {/* Page Header */}
       <section className="relative pt-20 pb-12 px-4 sm:px-6 lg:px-8 z-10 max-w-4xl mx-auto text-center space-y-4">
-        <div className="flex justify-center mb-2">
-          <Logo size={52} />
-        </div>
         <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
           Download InviSurf Trial
         </h1>

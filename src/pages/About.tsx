@@ -16,9 +16,6 @@ export default function About() {
 
       {/* Header story hero */}
       <section className="relative pt-20 pb-16 px-4 sm:px-6 lg:px-8 z-10 max-w-4xl mx-auto text-center space-y-4">
-        <div className="flex justify-center mb-4">
-          <Logo size={56} />
-        </div>
         <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
           Confidence and Privacy<br />
           in Every Meeting.
