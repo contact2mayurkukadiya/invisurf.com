@@ -130,11 +130,8 @@ export function generateEmailHtml(data: InquiryData): string {
     }
     .message-container {
       background-color: #12121B;
-      border-left: 4px solid #8B5CF6;
-      border-top: 1px solid #21212E;
-      border-right: 1px solid #21212E;
-      border-bottom: 1px solid #21212E;
-      border-radius: 0 12px 12px 0;
+      border: 1px solid #232333;
+      border-radius: 12px;
       padding: 20px;
       margin-bottom: 28px;
     }
@@ -215,7 +212,7 @@ export function generateEmailHtml(data: InquiryData): string {
                       <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                         <tr>
                           <td align="center" valign="middle" style="width: 44px; height: 44px; background-color: #1A132F; padding: 4px; text-align: center;">
-                            <img src='https://invisurf.vercel.app/purple-light.svg' height="100%"/>
+                            <img src='https://invisurf.com/purple-light.svg' height="100%"/>
                           </td>
                         </tr>
                       </table>

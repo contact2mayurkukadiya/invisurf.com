@@ -212,7 +212,7 @@ export function generateEmailHtml(data: InquiryData): string {
                       <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                         <tr>
                           <td align="center" valign="middle" style="width: 44px; height: 44px; background-color: #1A132F; padding: 4px; text-align: center;">
-                            <img src='https://invisurf.vercel.app/purple-light.svg' height="100%"/>
+                            <img src='https://invisurf.com/purple-light.svg' height="100%"/>
                           </td>
                         </tr>
                       </table>
