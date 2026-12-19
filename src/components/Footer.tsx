@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Shield, Sparkles, Send, CheckCircle, Mail, Lock } from 'lucide-react';
+import { Send, CheckCircle, Mail } from 'lucide-react';
 import Logo from './Logo';
+import { trackEvent } from '../analytics';
 
 interface FooterProps {
   onNavigate: (path: string) => void;
@@ -8,153 +9,222 @@ interface FooterProps {
 
 export default function Footer({ onNavigate }: FooterProps) {
   const [newsEmail, setNewsEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
+  const [subscribedMessage, setSubscribedMessage] = useState<string | null>(null);
+  const [subscribeError, setSubscribeError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newsEmail) return;
+    if (!newsEmail || isSubmitting) return;
 
     setIsSubmitting(true);
-    setTimeout(() => {
+    setSubscribeError(null);
+    setSubscribedMessage(null);
+
+    try {
+      const response = await fetch('/api/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: newsEmail.trim(),
+          topic: 'release_alerts',
+          source: typeof window !== 'undefined' ? window.location.pathname : '/',
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data.success) {
+        trackEvent('notify_submit', {
+          topic: 'release_alerts',
+          status: data.alreadySubscribed ? 'already_subscribed' : 'success',
+          page_path: typeof window !== 'undefined' ? window.location.pathname : '/',
+        });
+        setSubscribedMessage(data.alreadySubscribed ? 'Already subscribed.' : 'Subscribed!');
+        setNewsEmail('');
+      } else {
+        trackEvent('notify_submit', { topic: 'release_alerts', status: 'error' });
+        setSubscribeError(data.message || 'Could not subscribe. Please try again.');
+      }
+    } catch {
+      setSubscribeError('Network error. Please try again.');
+    } finally {
       setIsSubmitting(false);
-      setSubscribed(true);
-      setNewsEmail('');
-    }, 900);
+    }
   };
 
-  const footerLinks = {
-    product: [
-      { name: 'Home Browser', path: '/' },
-      { name: 'Browser Features', path: '/features' },
-      { name: 'Release Notes', path: '/release-notes' },
-      { name: 'Download Free Trial', path: '/download' },
-      { name: 'About InviSurf', path: '/about' },
-    ],
-    platform: [
-      { name: 'Windows 10 & 11 Build', path: '/download' },
-      { name: 'macOS Universal Build', path: '/download' },
-      { name: 'Ghost Windows & Privacy', path: '/features' },
-      { name: 'Direct Support', path: '/contact' },
-    ],
-    legal: [
-      { name: 'Privacy Policy', path: '/privacy' },
-      { name: 'Release Notes', path: '/release-notes' },
-      { name: 'Contact Inquiries', path: '/contact' },
-    ]
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    onNavigate(path);
   };
 
   return (
-    <footer className="bg-[#0A0A0A] border-t border-white/10 text-zinc-400 py-16 px-4 sm:px-6 lg:px-8 font-sans relative overflow-hidden">
-      
-      {/* Background ambient glow */}
-      <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-purple-900/10 blur-[120px] rounded-full pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-12 relative z-10">
-        
-        {/* Brand sector */}
-        <div className="lg:col-span-2 space-y-4">
-          <button 
-            onClick={() => onNavigate('/')}
-            className="flex items-center gap-2.5 cursor-pointer text-left bg-transparent border-none p-0 focus:outline-none"
-          >
-            <Logo size={32} />
-            <span className="text-white font-extrabold text-lg tracking-tight">InviSurf</span>
-          </button>
-          
-          <p className="text-xs text-zinc-400 max-w-sm leading-relaxed">
-            The private browser that stays invisible during screen sharing and video calls. Keep your confidential windows, notes, and research completely protected.
-          </p>
-        </div>
-
-        {/* Product Navigation */}
-        <div>
-          <h4 className="text-white font-semibold text-xs tracking-wider uppercase mb-4 font-mono">Product</h4>
-          <ul className="space-y-2.5 text-xs">
-            {footerLinks.product.map((link) => (
-              <li key={link.name}>
-                <button 
-                  onClick={() => onNavigate(link.path)}
-                  className="hover:text-purple-400 transition-colors text-zinc-400 text-left cursor-pointer"
-                >
-                  {link.name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Platform Downloads */}
-        <div>
-          <h4 className="text-white font-semibold text-xs tracking-wider uppercase mb-4 font-mono">Platforms</h4>
-          <ul className="space-y-2.5 text-xs">
-            {footerLinks.platform.map((link) => (
-              <li key={link.name}>
-                <button 
-                  onClick={() => onNavigate(link.path)}
-                  className="hover:text-purple-400 transition-colors text-zinc-400 text-left cursor-pointer"
-                >
-                  {link.name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Newsletter / Launch Alerts */}
-        <div className="space-y-4">
-          <h4 className="text-white font-semibold text-xs tracking-wider uppercase mb-4 font-mono">Release Alerts</h4>
-          <p className="text-xs text-zinc-400 leading-relaxed">
-            Receive updates on the upcoming Full Version release, security improvements, and patches.
-          </p>
-
-          <form onSubmit={handleSubscribe} className="space-y-2">
-            <div className="relative">
-              <Mail className="absolute left-3.5 top-3 w-4 h-4 text-zinc-500" />
-              <input
-                type="email"
-                required
-                value={newsEmail}
-                onChange={(e) => setNewsEmail(e.target.value)}
-                placeholder="your.email@company.com"
-                className="w-full bg-[#111111] border border-white/10 hover:border-white/20 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 rounded-xl py-2.5 pl-10 pr-10 text-xs text-white focus:outline-none transition-all placeholder:text-zinc-600"
-              />
-              <button 
-                type="submit" 
-                disabled={isSubmitting || subscribed}
-                className="absolute right-2 top-2 text-zinc-400 hover:text-white transition-colors cursor-pointer"
-                aria-label="Subscribe to updates"
-              >
-                <Send className="w-4 h-4 text-purple-400 hover:text-purple-300" />
-              </button>
-            </div>
-
-            {subscribed && (
-              <div className="flex items-center gap-1.5 text-[10px] text-purple-400 animate-fade-in font-mono mt-2">
-                <CheckCircle className="w-3.5 h-3.5" />
-                <span>Subscription Confirmed!</span>
+    <footer className="bg-black border-t border-white/[0.1] text-[#f5f5f5] pt-14 pb-10 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto">
+        {/* Top Row: Brand Lockup + Glossy Blue CTA */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pb-10 border-b border-white/[0.1]">
+          <div className="space-y-2.5">
+            <a
+              href="/"
+              onClick={(e) => handleLinkClick(e, '/')}
+              className="flex items-center gap-2.5 cursor-pointer p-0 group w-fit"
+            >
+              <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center p-1 transition-transform duration-200 group-hover:scale-105">
+                <Logo size={22} />
               </div>
-            )}
-          </form>
+              <span className="font-display text-white font-semibold text-xl tracking-[-0.02em]">
+                InviSurf
+              </span>
+            </a>
+            <p className="text-[14px] text-white/60 max-w-sm">
+              Browse invisibly during meetings and screen recordings with peace of mind.
+            </p>
+          </div>
+
+          <a
+            href="/download"
+            onClick={(e) => handleLinkClick(e, '/download')}
+            className="btn-uizard-blue h-[42px] px-5 rounded-[8px] text-[15px]"
+          >
+            Download Free Trial
+          </a>
         </div>
 
-      </div>
+        {/* Main Multi-Column Links (real crawlable anchor tags for SEO) */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 lg:gap-10 py-12">
+          <div>
+            <h4 className="text-white font-bold text-[14px] mb-4">InviSurf</h4>
+            <ul className="space-y-2.5 text-[14px] text-white/60">
+              <li>
+                <a href="/" onClick={(e) => handleLinkClick(e, '/')} className="hover:text-white transition-colors">
+                  Home Browser
+                </a>
+              </li>
+              <li>
+                <a href="/features" onClick={(e) => handleLinkClick(e, '/features')} className="hover:text-white transition-colors inline-flex items-center gap-2">
+                  <span>Ghost Windows</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#6419ff]/30 border border-[#a881fe]/40 text-[#d8c7ff]">
+                    Core
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="/features" onClick={(e) => handleLinkClick(e, '/features')} className="hover:text-white transition-colors">
+                  All Features
+                </a>
+              </li>
+              <li>
+                <a href="/release-notes" onClick={(e) => handleLinkClick(e, '/release-notes')} className="hover:text-white transition-colors">
+                  Release Notes
+                </a>
+              </li>
+            </ul>
+          </div>
 
-      {/* Bottom copyright & legal */}
-      <div className="max-w-7xl mx-auto pt-10 mt-10 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 relative z-10 text-[11px] font-mono text-zinc-500">
-        <div>
-          <span>© {new Date().getFullYear()} InviSurf. All rights reserved. Free Trial & Evaluation Portal.</span>
+          <div>
+            <h4 className="text-white font-bold text-[14px] mb-4">Platforms</h4>
+            <ul className="space-y-2.5 text-[14px] text-white/60">
+              <li>
+                <a href="/download" onClick={(e) => handleLinkClick(e, '/download')} className="hover:text-white transition-colors">
+                  Windows 10 &amp; 11
+                </a>
+              </li>
+              <li>
+                <a href="/download" onClick={(e) => handleLinkClick(e, '/download')} className="hover:text-white transition-colors">
+                  macOS Universal
+                </a>
+              </li>
+              <li>
+                <a href="/download" onClick={(e) => handleLinkClick(e, '/download')} className="hover:text-white transition-colors">
+                  Free Trial Build
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-white font-bold text-[14px] mb-4">Resources</h4>
+            <ul className="space-y-2.5 text-[14px] text-white/60">
+              <li>
+                <a href="/about" onClick={(e) => handleLinkClick(e, '/about')} className="hover:text-white transition-colors">
+                  About Us
+                </a>
+              </li>
+              <li>
+                <a href="/contact" onClick={(e) => handleLinkClick(e, '/contact')} className="hover:text-white transition-colors">
+                  Direct Support
+                </a>
+              </li>
+              <li>
+                <a href="/release-notes" onClick={(e) => handleLinkClick(e, '/release-notes')} className="hover:text-white transition-colors">
+                  Version History
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-white font-bold text-[14px] mb-4">Legal</h4>
+            <ul className="space-y-2.5 text-[14px] text-white/60">
+              <li>
+                <a href="/privacy" onClick={(e) => handleLinkClick(e, '/privacy')} className="hover:text-white transition-colors">
+                  Privacy Policy
+                </a>
+              </li>
+              <li>
+                <a href="/contact" onClick={(e) => handleLinkClick(e, '/contact')} className="hover:text-white transition-colors">
+                  Contact Inquiries
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Release Alerts Input */}
+          <div className="col-span-2 sm:col-span-3 lg:col-span-1 space-y-3">
+            <h4 className="text-white font-bold text-[14px]">Release Alerts</h4>
+            <p className="text-[13px] text-white/55 leading-relaxed">
+              Get updates on the upcoming Full Version and security patches.
+            </p>
+            <form onSubmit={handleSubscribe} className="space-y-2">
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/35 pointer-events-none" />
+                <input
+                  type="email"
+                  required
+                  value={newsEmail}
+                  onChange={(e) => setNewsEmail(e.target.value)}
+                  placeholder="you@company.com"
+                  aria-label="Email address for release alerts"
+                  className="w-full bg-[#0a0a0d] border border-white/[0.12] hover:border-white/[0.24] focus:border-[#a881fe] rounded-lg py-2.5 pl-9 pr-10 text-[13px] text-white focus:outline-none transition-colors placeholder:text-white/35"
+                />
+                <button
+                  type="submit"
+                  disabled={isSubmitting || Boolean(subscribedMessage)}
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-[#a881fe] hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer disabled:opacity-50"
+                  aria-label="Subscribe to release updates"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              {subscribedMessage && (
+                <div className="flex items-center gap-1.5 text-xs text-emerald-400 animate-fade-in">
+                  <CheckCircle className="w-3.5 h-3.5 flex-shrink-0" />
+                  <span>{subscribedMessage}</span>
+                </div>
+              )}
+              {subscribeError && (
+                <p className="text-xs text-red-300" role="alert">
+                  {subscribeError}
+                </p>
+              )}
+            </form>
+          </div>
         </div>
-        <div className="flex items-center gap-5">
-          <button onClick={() => onNavigate('/privacy')} className="hover:text-zinc-300 cursor-pointer transition-colors">
-            Privacy Policy
-          </button>
-          <button onClick={() => onNavigate('/release-notes')} className="hover:text-zinc-300 cursor-pointer transition-colors">
-            Release Notes
-          </button>
-          <button onClick={() => onNavigate('/contact')} className="hover:text-zinc-300 cursor-pointer transition-colors">
-            Contact Support
-          </button>
+
+        {/* Bottom Copyright Divider */}
+        <div className="pt-8 border-t border-white/[0.1] text-center">
+          <p className="text-[13px] text-white/45 tabular-nums">
+            © {new Date().getFullYear()} InviSurf. All rights reserved. Free Trial &amp; Evaluation Portal.
+          </p>
         </div>
       </div>
     </footer>

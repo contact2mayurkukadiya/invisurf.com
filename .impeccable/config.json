@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/index.css"
+        ],
+        "createdAt": "2026-12-19T10:01:12.761Z",
+        "reason": "User explicitly requested exact uizard.io UI which uses gradient display and section headings"
+      }
+    ]
+  }
+}

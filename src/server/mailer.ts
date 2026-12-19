@@ -130,11 +130,8 @@ export function generateEmailHtml(data: InquiryData): string {
     }
     .message-container {
       background-color: #12121B;
-      border-left: 4px solid #8B5CF6;
-      border-top: 1px solid #21212E;
-      border-right: 1px solid #21212E;
-      border-bottom: 1px solid #21212E;
-      border-radius: 0 12px 12px 0;
+      border: 1px solid #232333;
+      border-radius: 12px;
       padding: 20px;
       margin-bottom: 28px;
     }

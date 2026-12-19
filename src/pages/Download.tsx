@@ -1,308 +1,481 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Download as DownloadIcon, 
-  Shield, 
-  CheckCircle, 
-  Laptop, 
-  Apple, 
-  Monitor, 
-  Sparkles, 
-  FileCheck, 
-  HelpCircle, 
-  ArrowRight, 
-  Bell, 
-  Clock, 
-  Lock,
-  RefreshCw
+import {
+  Download as DownloadIcon,
+  Shield,
+  CheckCircle,
+  Apple,
+  Monitor,
+  Bell,
+  CheckCircle2,
+  Sparkles,
+  X,
 } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 import SEO from '../seo';
-import Logo from '../components/Logo';
+import { trackEvent } from '../analytics';
+
+const WINDOWS_INSTALLER_URL = '/Installers/Windows/W_InviSurf_1.0.0.exe';
+const WINDOWS_INSTALLER_FILENAME = 'W_InviSurf_1.0.0.exe';
 
 export default function Download() {
   const [selectedOS, setSelectedOS] = useState<'windows' | 'mac'>('windows');
-  const [downloading, setDownloading] = useState<string | null>(null);
-  const [downloadSuccess, setDownloadSuccess] = useState<string | null>(null);
+  const [downloadStarted, setDownloadStarted] = useState<string | null>(null);
+  const [showMacModal, setShowMacModal] = useState(false);
   const [notifyEmail, setNotifyEmail] = useState('');
-  const [notifySubmitted, setNotifySubmitted] = useState(false);
+  const [notifyLoading, setNotifyLoading] = useState(false);
+  const [notifySubmitted, setNotifySubmitted] = useState<string | null>(null);
+  const [notifyError, setNotifyError] = useState<string | null>(null);
+  const [macNotifyEmail, setMacNotifyEmail] = useState('');
+  const [macNotifyLoading, setMacNotifyLoading] = useState(false);
+  const [macNotifySubmitted, setMacNotifySubmitted] = useState<string | null>(null);
+  const [macNotifyError, setMacNotifyError] = useState<string | null>(null);
 
-  // Auto-detect OS
   useEffect(() => {
     const ua = window.navigator.userAgent.toLowerCase();
-    if (ua.indexOf('mac') !== -1) {
-      setSelectedOS('mac');
-    } else {
-      setSelectedOS('windows');
-    }
+    setSelectedOS(ua.includes('mac') ? 'mac' : 'windows');
   }, []);
+
+  // Close macOS modal on Escape key
+  useEffect(() => {
+    if (!showMacModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowMacModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showMacModal]);
 
   const builds = {
     windows: {
       title: 'Windows 10 & 11 (64-bit)',
       platform: 'Windows',
-      fileName: 'InviSurf-Trial-v2.2.0-win-x64.exe',
-      size: '84.2 MB',
-      version: 'v2.2.0-trial',
+      fileName: WINDOWS_INSTALLER_FILENAME,
+      size: '110 MB',
+      version: 'v1.0.0-trial',
       requirements: 'Windows 10 or Windows 11 (64-bit)',
       steps: [
         'Download and open the InviSurf trial installer',
         'Follow the quick setup steps to complete installation',
-        'Open InviSurf to enjoy private, invisible browsing and Ghost Windows'
-      ]
+        'Open InviSurf to enjoy private, invisible browsing and Ghost Windows',
+      ],
     },
     mac: {
       title: 'macOS Universal (Apple Silicon & Intel)',
       platform: 'macOS',
-      fileName: 'InviSurf-Trial-v2.2.0-mac-universal.dmg',
-      size: '91.8 MB',
-      version: 'v2.2.0-trial',
-      requirements: 'macOS 11.0 or newer (Apple M1-M4 & Intel)',
+      fileName: 'InviSurf-mac-universal.dmg',
+      size: 'Coming soon',
+      version: 'In development',
+      requirements: 'macOS 11.0 or newer (Apple M1–M4 & Intel)',
       steps: [
-        'Open the downloaded InviSurf disk image file (.dmg)',
-        'Drag the InviSurf icon into your Applications folder',
-        'Open InviSurf from Applications to start browsing'
-      ]
-    }
+        'macOS installer (.dmg) is currently being finalized',
+        'Leave your email to get notified as soon as it launches',
+        'Windows users can download and try InviSurf right away',
+      ],
+    },
   };
 
   const handleTriggerDownload = (os: 'windows' | 'mac') => {
-    const file = builds[os].fileName;
-    setDownloading(file);
-    setDownloadSuccess(null);
+    if (os === 'mac') {
+      trackEvent('mac_modal_open', { page_path: '/download' });
+      trackEvent('download_click', { os: 'mac', status: 'coming_soon' });
+      setShowMacModal(true);
+      return;
+    }
 
-    // Trigger download of trial package
-    setTimeout(() => {
-      const element = document.createElement('a');
-      const sampleInstallerContent = `InviSurf Trial Installer (${file})\nPlatform: ${builds[os].platform}\nVersion: ${builds[os].version}\n\nTo install InviSurf, please run this setup on your computer.\nInviSurf shields your browsing window during screen sharing and video calls.`;
-      const blob = new Blob([sampleInstallerContent], { type: 'application/octet-stream' });
-      element.href = URL.createObjectURL(blob);
-      element.download = file;
-      document.body.appendChild(element);
-      element.click();
-      document.body.removeChild(element);
+    trackEvent('download_click', {
+      os: 'windows',
+      file_name: WINDOWS_INSTALLER_FILENAME,
+      version: 'v1.0.0-trial',
+    });
 
-      setDownloading(null);
-      setDownloadSuccess(file);
-    }, 1200);
+    const link = document.createElement('a');
+    link.href = WINDOWS_INSTALLER_URL;
+    link.download = WINDOWS_INSTALLER_FILENAME;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    setDownloadStarted(WINDOWS_INSTALLER_FILENAME);
   };
 
-  const handleNotifySubmit = (e: React.FormEvent) => {
+  const submitNotification = async (
+    email: string,
+    topic: 'mac_launch' | 'full_version'
+  ): Promise<{ ok: boolean; message: string }> => {
+    try {
+      const response = await fetch('/api/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), topic, source: '/download' }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data.success) {
+        trackEvent('notify_submit', {
+          topic,
+          status: data.alreadySubscribed ? 'already_subscribed' : 'success',
+          page_path: '/download',
+        });
+        return {
+          ok: true,
+          message:
+            data.message ||
+            'You are on the list! We will notify you as soon as there is an update.',
+        };
+      }
+      trackEvent('notify_submit', { topic, status: 'error', page_path: '/download' });
+      return {
+        ok: false,
+        message: data.message || 'Could not save your email. Please try again.',
+      };
+    } catch {
+      return {
+        ok: false,
+        message: 'Network error. Please check your connection and try again.',
+      };
+    }
+  };
+
+  const handleNotifySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!notifyEmail) return;
-    setNotifySubmitted(true);
+    if (!notifyEmail || notifyLoading) return;
+    setNotifyLoading(true);
+    setNotifyError(null);
+    const result = await submitNotification(notifyEmail, 'full_version');
+    setNotifyLoading(false);
+    if (result.ok) {
+      setNotifySubmitted(result.message);
+      setNotifyEmail('');
+    } else {
+      setNotifyError(result.message);
+    }
+  };
+
+  const handleMacNotifySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!macNotifyEmail || macNotifyLoading) return;
+    setMacNotifyLoading(true);
+    setMacNotifyError(null);
+    const result = await submitNotification(macNotifyEmail, 'mac_launch');
+    setMacNotifyLoading(false);
+    if (result.ok) {
+      setMacNotifySubmitted(result.message);
+      setMacNotifyEmail('');
+    } else {
+      setMacNotifyError(result.message);
+    }
   };
 
   const currentBuild = builds[selectedOS];
 
   return (
-    <div className="relative pb-20">
-      <SEO 
-        title="Download InviSurf Free Trial - Windows & macOS Builds" 
+    <div className="relative bg-black pb-24">
+      <SEO
+        title="Download InviSurf Free Trial - Windows & macOS Builds"
         description="Download the InviSurf trial version for Windows and macOS. Shield your active browsing windows from Zoom, Microsoft Teams, Google Meet, and OBS Studio screen sharing."
       />
 
-      {/* Background glow orbs */}
-      <div className="absolute top-[-150px] left-1/2 -translate-x-1/2 w-[650px] h-[500px] bg-purple-950/20 blur-[140px] rounded-full pointer-events-none z-0" />
-      <div className="absolute bottom-[-100px] right-10 w-[400px] h-[400px] bg-purple-900/10 blur-[120px] rounded-full pointer-events-none z-0" />
-
-      {/* Page Header */}
-      <section className="relative pt-20 pb-12 px-4 sm:px-6 lg:px-8 z-10 max-w-4xl mx-auto text-center space-y-4">
-        <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
-          Download InviSurf Trial
-        </h1>
-        <p className="text-zinc-400 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-          Get the free evaluation version of InviSurf with full screen-sharing invisibility protection enabled. Test seamlessly on your Windows or Mac desktop.
-        </p>
+      <section className="uizard-page-hero-bg pt-20 pb-12 px-4 sm:px-6 lg:px-8 text-center space-y-4">
+        <div className="max-w-4xl mx-auto space-y-4">
+          <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.025em] uizard-hero-heading leading-[1.08]">
+            Download InviSurf Trial
+          </h1>
+          <p className="text-white/70 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+            Get the free evaluation version with full screen-sharing invisibility enabled on Windows. macOS build is launching soon.
+          </p>
+        </div>
       </section>
 
-      {/* Main Download Hub */}
-      <section className="relative px-4 sm:px-6 lg:px-8 z-10 max-w-5xl mx-auto space-y-12">
-        
-        {/* Platform Switcher & Download Card */}
-        <div className="bg-[#111111] border border-white/10 rounded-3xl p-6 sm:p-10 shadow-2xl relative">
-          
-          {/* OS Switcher Tabs */}
-          <div className="flex items-center justify-center gap-3 mb-8">
-            <button
-              onClick={() => setSelectedOS('windows')}
-              className={`flex items-center gap-2.5 px-6 py-3 rounded-2xl font-bold text-xs sm:text-sm transition-all cursor-pointer border ${
-                selectedOS === 'windows'
-                  ? 'bg-purple-600 text-white border-purple-500 shadow-lg shadow-purple-500/25'
-                  : 'bg-black/40 text-zinc-400 border-white/10 hover:border-white/20 hover:text-white'
-              }`}
-            >
-              <Monitor className="w-4 h-4" />
-              <span>Windows Build (x64)</span>
-            </button>
-
-            <button
-              onClick={() => setSelectedOS('mac')}
-              className={`flex items-center gap-2.5 px-6 py-3 rounded-2xl font-bold text-xs sm:text-sm transition-all cursor-pointer border ${
-                selectedOS === 'mac'
-                  ? 'bg-purple-600 text-white border-purple-500 shadow-lg shadow-purple-500/25'
-                  : 'bg-black/40 text-zinc-400 border-white/10 hover:border-white/20 hover:text-white'
-              }`}
-            >
-              <Apple className="w-4 h-4" />
-              <span>macOS Universal Build</span>
-            </button>
+      <section className="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-8">
+        <div className="uizard-card-dark p-6 sm:p-9">
+          {/* OS Switcher */}
+          <div className="flex items-center justify-center gap-1.5 mb-8 p-1.5 rounded-xl bg-black border border-white/[0.1] w-fit mx-auto">
+            {(['windows', 'mac'] as const).map((os) => {
+              const isActive = selectedOS === os;
+              return (
+                <button
+                  key={os}
+                  type="button"
+                  onClick={() => {
+                    trackEvent('os_tab_switch', { os, page_path: '/download' });
+                    setSelectedOS(os);
+                  }}
+                  aria-pressed={isActive}
+                  className={`relative flex items-center gap-2 px-5 py-2.5 rounded-lg font-bold text-[13px] transition-colors duration-150 cursor-pointer ${
+                    isActive ? 'text-white' : 'text-white/60 hover:text-white'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="os-active-tab"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 rounded-lg bg-[#6419ff]/80 border border-[#a881fe]/40"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-2">
+                    {os === 'windows' ? <Monitor className="w-4 h-4" /> : <Apple className="w-4 h-4" />}
+                    <span>{os === 'windows' ? 'Windows (x64)' : 'macOS Universal'}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Active Build Details Banner */}
-          <div className="bg-black/40 border border-white/10 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
-            
-            <div className="space-y-2 text-center md:text-left">
-              <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-                {currentBuild.title}
-              </h2>
-              <p className="text-xs text-zinc-400">
-                Package: <span className="font-mono text-zinc-300">{currentBuild.fileName}</span> ({currentBuild.size}) • {currentBuild.version}
+          {/* Active Build Row */}
+          <div className="bg-black/70 border border-white/[0.1] rounded-2xl p-6 sm:p-7 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="space-y-1.5 text-center md:text-left">
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
+                <h2 className="text-xl sm:text-2xl font-bold text-white tracking-[-0.02em]">
+                  {currentBuild.title}
+                </h2>
+                {selectedOS === 'mac' && (
+                  <span className="text-[11px] font-bold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-[#6419ff]/25 border border-[#a881fe]/40 text-[#d8c7ff]">
+                    Launching soon
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-white/65 tabular-nums">
+                <span className="font-mono text-white/90">{currentBuild.fileName}</span> ({currentBuild.size}) · {currentBuild.version}
               </p>
-              <p className="text-[11px] text-zinc-500">
-                Requirements: {currentBuild.requirements}
+              <p className="text-xs text-white/45">
+                Requires {currentBuild.requirements}
               </p>
             </div>
 
-            {/* Main Action Button */}
             <div className="flex flex-col items-center md:items-end gap-2 w-full md:w-auto">
               <button
+                type="button"
                 onClick={() => handleTriggerDownload(selectedOS)}
-                disabled={downloading !== null}
-                className="w-full md:w-auto px-8 py-4 bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] hover:from-[#7C3AED] hover:to-[#5B21B6] text-white font-bold text-sm rounded-2xl shadow-xl shadow-purple-500/30 transition-all flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50"
+                className="btn-uizard-blue h-[48px] px-7 rounded-[10px] text-[15px] w-full md:w-auto"
               >
-                {downloading ? (
+                {selectedOS === 'mac' ? (
                   <>
-                    <RefreshCw className="w-5 h-5 animate-spin" />
-                    <span>Preparing Trial Installer...</span>
+                    <Apple className="w-4 h-4" />
+                    <span>Download for macOS</span>
                   </>
                 ) : (
                   <>
-                    <DownloadIcon className="w-5 h-5" />
-                    <span>Download Free Trial ({currentBuild.platform})</span>
+                    <DownloadIcon className="w-4 h-4" />
+                    <span>Download for Windows</span>
                   </>
                 )}
               </button>
 
-              <span className="text-[11px] text-zinc-400 font-mono flex items-center gap-1">
-                <Shield className="w-3 h-3 text-emerald-400" />
-                <span>Zero telemetry • Free 14-day evaluation</span>
+              <span className="text-xs text-white/50 flex items-center gap-1.5">
+                <Shield className="w-3.5 h-3.5 text-[#61b1ff]" />
+                <span>
+                  {selectedOS === 'mac'
+                    ? 'macOS build coming soon'
+                    : 'Zero telemetry · 14-day free evaluation'}
+                </span>
               </span>
             </div>
-
           </div>
 
-          {/* Download Success Confirmation */}
-          {downloadSuccess && (
-            <div className="mt-6 p-4 bg-emerald-500/10 border border-emerald-500/25 rounded-2xl flex items-center gap-3 text-emerald-300 text-xs animate-fade-in">
-              <CheckCircle className="w-5 h-5 flex-shrink-0 text-emerald-400" />
+          {downloadStarted && selectedOS === 'windows' && (
+            <div className="mt-5 p-4 bg-[#1e90ff]/10 border border-[#61b1ff]/30 rounded-xl flex items-center gap-3 text-white/90 text-xs animate-fade-in">
+              <CheckCircle className="w-4 h-4 flex-shrink-0 text-[#61b1ff]" />
               <div>
-                <strong>Download Initiated:</strong> <code>{downloadSuccess}</code> has been dispatched to your browser. Follow the setup steps below to start browsing invisibly.
+                <strong className="text-white">Download started:</strong>{' '}
+                <code className="font-mono">{downloadStarted}</code> is downloading. Follow the steps below to install.
               </div>
             </div>
           )}
 
-          {/* Quick 3-Step Setup Instructions */}
-          <div className="mt-10 pt-8 border-t border-white/10">
-            <h3 className="text-xs font-mono uppercase tracking-wider text-purple-400 font-bold mb-4">
-              Fast Installation Guide ({currentBuild.platform})
+          {/* Installation Steps */}
+          <div className="mt-9 pt-7 border-t border-white/[0.1]">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-white/55 mb-4">
+              {selectedOS === 'mac' ? 'macOS Availability' : 'Quick install (Windows)'}
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <ol className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {currentBuild.steps.map((step, index) => (
-                <div key={index} className="bg-black/30 border border-white/5 p-4 rounded-xl space-y-2">
-                  <span className="w-6 h-6 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-bold font-mono flex items-center justify-center">
-                    0{index + 1}
+                <li
+                  key={step}
+                  className="bg-black/60 border border-white/[0.08] p-4 rounded-xl space-y-2"
+                >
+                  <span className="w-6 h-6 rounded-full bg-[#6419ff]/25 border border-[#a881fe]/40 text-white text-xs font-bold font-mono tabular-nums flex items-center justify-center">
+                    {index + 1}
                   </span>
-                  <p className="text-xs text-zinc-300 leading-relaxed font-sans">{step}</p>
-                </div>
+                  <p className="text-[13px] text-white/80 leading-relaxed">{step}</p>
+                </li>
               ))}
+            </ol>
+          </div>
+        </div>
+
+        {/* Full Version Early Access */}
+        <div className="uizard-card-purple p-6 sm:p-9 space-y-6">
+          <div className="max-w-2xl space-y-2">
+            <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-[-0.02em]">
+              Full Commercial Version (Coming Soon)
+            </h2>
+            <p className="text-white/75 text-sm sm:text-[15px] leading-relaxed">
+              Central fleet management, encrypted cross-device profile sync, remote security policies, and audit logs for teams.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13px]">
+            <div className="bg-black/45 border border-white/[0.12] p-5 rounded-xl space-y-3">
+              <span className="font-bold text-white block">Free Trial (Available now)</span>
+              <ul className="space-y-2 text-white/75">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#61b1ff] flex-shrink-0" />
+                  <span>Full Zoom, Teams &amp; OBS invisibility</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#61b1ff] flex-shrink-0" />
+                  <span>Single workstation installation</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#61b1ff] flex-shrink-0" />
+                  <span>14-day full feature evaluation</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="bg-black/45 border border-[#a881fe]/35 p-5 rounded-xl space-y-3">
+              <span className="font-bold text-[#e2d4ff] block">Full Version (Coming soon)</span>
+              <ul className="space-y-2 text-white/90">
+                <li className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#c7afff] flex-shrink-0" />
+                  <span>Central fleet deployment &amp; MDM config</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#c7afff] flex-shrink-0" />
+                  <span>Multi-device team licenses &amp; SSO</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#c7afff] flex-shrink-0" />
+                  <span>Compliance audit logging &amp; priority support</span>
+                </li>
+              </ul>
             </div>
           </div>
 
+          <div className="pt-2 space-y-2.5">
+            {notifySubmitted ? (
+              <div className="p-4 bg-black/50 border border-white/20 rounded-xl text-white text-xs flex items-center gap-2.5 animate-fade-in">
+                <CheckCircle className="w-4 h-4 text-[#61b1ff] flex-shrink-0" />
+                <span>{notifySubmitted}</span>
+              </div>
+            ) : (
+              <form onSubmit={handleNotifySubmit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-white rounded-[12px] p-1.5 pl-4 max-w-xl">
+                <input
+                  type="email"
+                  required
+                  value={notifyEmail}
+                  onChange={(e) => setNotifyEmail(e.target.value)}
+                  placeholder="Enter your email for launch updates"
+                  aria-label="Email address for Full Version launch updates"
+                  className="flex-1 bg-transparent py-2.5 sm:py-0 text-[14px] text-zinc-900 placeholder:text-zinc-500 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={notifyLoading}
+                  className="btn-uizard-purple h-[44px] px-5 rounded-[9px] text-[14px]"
+                >
+                  <Bell className="w-4 h-4" />
+                  <span>{notifyLoading ? 'Saving…' : 'Notify Me'}</span>
+                </button>
+              </form>
+            )}
+            {notifyError && (
+              <p className="text-xs text-red-300" role="alert">
+                {notifyError}
+              </p>
+            )}
+          </div>
         </div>
+      </section>
 
-        {/* FULL COMMERCIAL VERSION: COMING SOON BANNER */}
-        <div className="bg-gradient-to-br from-[#13101d] to-[#0d0c14] border border-purple-500/20 rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+      {/* Gentle macOS Coming Soon Popup */}
+      <AnimatePresence>
+        {showMacModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mac-modal-title"
+            onClick={() => setShowMacModal(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md bg-[#0b0b0f] border border-white/[0.14] rounded-2xl p-6 sm:p-7 shadow-2xl shadow-black/90 relative space-y-5"
+            >
+              <button
+                type="button"
+                onClick={() => setShowMacModal(false)}
+                aria-label="Close dialog"
+                className="absolute top-4 right-4 p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
 
-          <div className="max-w-2xl space-y-4">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              InviSurf Full Commercial Version (Coming Soon)
-            </h2>
-            
-            <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed">
-              The upcoming Full Version unlocks central fleet management, cross-device encrypted profile synchronization, remote security policy enforcement, and audit logs for teams and organizations.
-            </p>
-
-            {/* Trial vs Full Feature Matrix */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 text-xs font-sans">
-              <div className="bg-black/40 border border-white/10 p-4 rounded-xl space-y-2">
-                <span className="font-bold text-white block">Free Trial Version (Available Now)</span>
-                <ul className="space-y-1.5 text-zinc-400 text-[11px]">
-                  <li className="flex items-center gap-1.5">
-                    <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Full Zoom, Teams & OBS Invisibility</span>
-                  </li>
-                  <li className="flex items-center gap-1.5">
-                    <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Single workstation installation</span>
-                  </li>
-                  <li className="flex items-center gap-1.5">
-                    <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>14-day full feature evaluation</span>
-                  </li>
-                </ul>
+              <div className="w-12 h-12 rounded-2xl bg-[#6419ff]/20 border border-[#a881fe]/40 flex items-center justify-center text-white">
+                <Apple className="w-6 h-6" />
               </div>
 
-              <div className="bg-black/40 border border-purple-500/25 p-4 rounded-xl space-y-2">
-                <span className="font-bold text-purple-300 block">Full Version (Coming Soon)</span>
-                <ul className="space-y-1.5 text-zinc-300 text-[11px]">
-                  <li className="flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-                    <span>Central Fleet Deployment & MDM Config</span>
-                  </li>
-                  <li className="flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-                    <span>Multi-device team licenses & SSO integration</span>
-                  </li>
-                  <li className="flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-                    <span>Compliance audit logging & priority support</span>
-                  </li>
-                </ul>
+              <div className="space-y-2">
+                <h2 id="mac-modal-title" className="text-xl font-bold text-white tracking-[-0.02em]">
+                  InviSurf for macOS is launching soon
+                </h2>
+                <p className="text-[14px] text-white/65 leading-relaxed">
+                  We are currently putting the finishing touches on our macOS universal build (.dmg). Leave your email below and we will let you know the moment it is ready.
+                </p>
               </div>
-            </div>
 
-            {/* Notify Me Early Access Form */}
-            <div className="pt-4">
-              {notifySubmitted ? (
-                <div className="p-4 bg-purple-500/15 border border-purple-500/30 rounded-xl text-purple-200 text-xs flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-emerald-400" />
-                  <span>You're on the early access notification list. We'll send you an announcement when the Full Version launches!</span>
+              {macNotifySubmitted ? (
+                <div className="p-3.5 rounded-xl bg-[#1e90ff]/10 border border-[#61b1ff]/30 text-[13px] text-white flex items-center gap-2.5 animate-fade-in">
+                  <CheckCircle className="w-4 h-4 text-[#61b1ff] flex-shrink-0" />
+                  <span>{macNotifySubmitted}</span>
                 </div>
               ) : (
-                <form onSubmit={handleNotifySubmit} className="flex flex-col sm:flex-row items-center gap-3">
+                <form onSubmit={handleMacNotifySubmit} className="space-y-3">
                   <input
                     type="email"
                     required
-                    value={notifyEmail}
-                    onChange={(e) => setNotifyEmail(e.target.value)}
-                    placeholder="Enter email for launch updates"
-                    className="w-full sm:w-80 bg-black/60 border border-white/10 hover:border-white/20 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 rounded-xl px-4 py-3 text-xs text-white placeholder:text-zinc-600 focus:outline-none transition-all"
+                    value={macNotifyEmail}
+                    onChange={(e) => setMacNotifyEmail(e.target.value)}
+                    placeholder="you@company.com"
+                    aria-label="Email address for macOS launch notification"
+                    className="w-full bg-black border border-white/[0.14] focus:border-[#a881fe] rounded-xl px-3.5 py-2.5 text-[14px] text-white placeholder:text-white/35 focus:outline-none transition-colors"
                   />
-                  <button
-                    type="submit"
-                    className="w-full sm:w-auto px-5 py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-purple-500/20 transition-all cursor-pointer whitespace-nowrap flex items-center justify-center gap-2"
-                  >
-                    <Bell className="w-3.5 h-3.5" />
-                    <span>Notify Me on Full Launch</span>
-                  </button>
+                  {macNotifyError && (
+                    <p className="text-xs text-red-300" role="alert">
+                      {macNotifyError}
+                    </p>
+                  )}
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      type="submit"
+                      disabled={macNotifyLoading}
+                      className="btn-uizard-purple flex-1 h-[42px] rounded-[9px] text-[14px]"
+                    >
+                      <Bell className="w-4 h-4" />
+                      <span>{macNotifyLoading ? 'Saving…' : 'Notify Me'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowMacModal(false)}
+                      className="h-[42px] px-4 rounded-[9px] bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-white text-[14px] font-semibold transition-colors cursor-pointer"
+                    >
+                      Close
+                    </button>
+                  </div>
                 </form>
               )}
-            </div>
-
-          </div>
-
-        </div>
-
-      </section>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { MotionConfig, AnimatePresence, motion } from 'motion/react';
 import Navigation from './components/Navigation';
 import Footer from './components/Footer';
 import Home from './pages/Home';
@@ -8,60 +9,90 @@ import About from './pages/About';
 import Contact from './pages/Contact';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import ReleaseNotes from './pages/ReleaseNotes';
+import { initAnalytics, trackPageView } from './analytics';
 
 interface AppProps {
   initialPath?: string;
 }
 
+const VALID_PATHS = [
+  '/',
+  '/features',
+  '/screenshots',
+  '/download',
+  '/about',
+  '/contact',
+  '/privacy',
+  '/release-notes',
+  '/releases',
+];
+
+function normalizePath(path: string): string {
+  if (path === '/screenshots') return '/features';
+  if (path === '/releases') return '/release-notes';
+  return VALID_PATHS.includes(path) ? path : '/';
+}
+
 export default function App({ initialPath }: AppProps = {}) {
   const [currentPath, setCurrentPath] = useState<string>(() => {
-    if (initialPath) {
-      if (initialPath === '/screenshots') return '/features';
-      if (initialPath === '/releases') return '/release-notes';
-      return initialPath;
-    }
+    if (initialPath) return normalizePath(initialPath);
     if (typeof window !== 'undefined' && window.location.pathname) {
-      const p = window.location.pathname;
-      if (['/', '/features', '/screenshots', '/download', '/about', '/contact', '/privacy', '/release-notes', '/releases'].includes(p)) {
-        if (p === '/screenshots') return '/features';
-        if (p === '/releases') return '/release-notes';
-        return p;
-      }
+      return normalizePath(window.location.pathname);
     }
     return '/';
   });
 
-  // Handle browser back/forward buttons
+  useEffect(() => {
+    const cleanup = initAnalytics();
+    return cleanup;
+  }, []);
+
+  useEffect(() => {
+    trackPageView(currentPath);
+  }, [currentPath]);
+
   useEffect(() => {
     const handlePopState = () => {
-      const p = window.location.pathname;
-      if (['/', '/features', '/screenshots', '/download', '/about', '/contact', '/privacy', '/release-notes', '/releases'].includes(p)) {
-        if (p === '/screenshots') setCurrentPath('/features');
-        else if (p === '/releases') setCurrentPath('/release-notes');
-        else setCurrentPath(p);
-      } else {
-        setCurrentPath('/');
-      }
+      setCurrentPath(normalizePath(window.location.pathname));
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  // Windows Fluent-style cursor-tracking spotlight gradient on all cards (zero React re-renders)
+  useEffect(() => {
+    const handlePointerMove = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      const card = target?.closest<HTMLElement>('.uizard-card-dark, .uizard-card-purple');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    return () => window.removeEventListener('pointermove', handlePointerMove);
+  }, []);
+
   const handleNavigate = (path: string) => {
-    let targetPath = path;
-    if (path === '/screenshots') targetPath = '/features';
-    if (path === '/releases') targetPath = '/release-notes';
+    const targetPath = normalizePath(path);
     setCurrentPath(targetPath);
     try {
       window.history.pushState({}, '', targetPath);
     } catch {
       // In case iframe restricts pushState
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   };
 
   const handleSaveContact = (name: string, email: string, subject: string, description: string) => {
-    console.log('Contact inquiry received:', { name, email, subject, description, recipient: 'invisibalsurface@gmail.com' });
+    console.log('Contact inquiry received:', {
+      name,
+      email,
+      subject,
+      description,
+      recipient: 'invisibalsurface@gmail.com',
+    });
   };
 
   const renderPage = () => {
@@ -69,7 +100,6 @@ export default function App({ initialPath }: AppProps = {}) {
       case '/':
         return <Home onNavigate={handleNavigate} />;
       case '/features':
-      case '/screenshots':
         return <FeaturesPage onNavigate={handleNavigate} />;
       case '/download':
         return <Download />;
@@ -80,7 +110,6 @@ export default function App({ initialPath }: AppProps = {}) {
       case '/privacy':
         return <PrivacyPolicy />;
       case '/release-notes':
-      case '/releases':
         return <ReleaseNotes />;
       default:
         return <Home onNavigate={handleNavigate} />;
@@ -88,24 +117,26 @@ export default function App({ initialPath }: AppProps = {}) {
   };
 
   return (
-    <div className="bg-[#0A0A0A] min-h-screen text-[#F8F8F8] flex flex-col justify-between font-sans selection:bg-purple-600/40 selection:text-white relative overflow-hidden">
-      {/* Background ambient lighting */}
-      <div className="absolute top-[-120px] left-1/2 -translate-x-1/2 w-[700px] h-[450px] bg-purple-600/15 blur-[150px] rounded-full pointer-events-none z-0" />
-      <div className="absolute bottom-[-80px] right-[-80px] w-[350px] h-[350px] bg-purple-900/20 blur-[130px] rounded-full pointer-events-none z-0" />
+    <MotionConfig reducedMotion="user">
+      <div className="bg-black min-h-screen text-[#f5f5f5] flex flex-col justify-between font-sans relative overflow-x-clip">
+        <Navigation currentPath={currentPath} onNavigate={handleNavigate} />
 
-      {/* Main Header */}
-      <Navigation
-        currentPath={currentPath}
-        onNavigate={handleNavigate}
-      />
+        <main className="flex-grow relative z-10 pt-[72px]">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={currentPath}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {renderPage()}
+            </motion.div>
+          </AnimatePresence>
+        </main>
 
-      {/* Main Page Canvas */}
-      <main className="flex-grow relative z-10">
-        {renderPage()}
-      </main>
-
-      {/* Main Footer */}
-      <Footer onNavigate={handleNavigate} />
-    </div>
+        <Footer onNavigate={handleNavigate} />
+      </div>
+    </MotionConfig>
   );
 }

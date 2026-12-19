@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Mail, CheckCircle, Send, Shield, Lock, Copy, Check, MessageSquare, ArrowRight, AlertCircle } from 'lucide-react';
+import { Mail, CheckCircle, Send, Lock, Copy, Check, AlertCircle } from 'lucide-react';
 import SEO from '../seo';
-import Logo from '../components/Logo';
+import { trackEvent } from '../analytics';
 
 interface ContactProps {
   onAddContact?: (name: string, email: string, subject: string, description: string) => void;
@@ -30,9 +30,7 @@ export default function Contact({ onAddContact }: ContactProps) {
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: name.trim(),
           email: email.trim(),
@@ -44,23 +42,21 @@ export default function Contact({ onAddContact }: ContactProps) {
       const data = await response.json().catch(() => ({}));
 
       if (response.ok && data.success) {
+        trackEvent('contact_submit', { status: 'success', page_path: '/contact' });
         setSubmittedEmail(email.trim());
         setIsSuccess(true);
-
-        if (onAddContact) {
-          onAddContact(name, email, subject, description);
-        }
-
-        // Clear input fields
+        if (onAddContact) onAddContact(name, email, subject, description);
         setName('');
         setEmail('');
         setSubject('');
         setDescription('');
       } else {
-        const message = data.message || 'Failed to transmit inquiry. Please check your connection or try again later.';
-        setErrorMessage(message);
+        trackEvent('contact_submit', { status: 'error', page_path: '/contact' });
+        setErrorMessage(
+          data.message || 'Failed to send your inquiry. Please check your connection or try again later.'
+        );
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error('Contact submission error:', err);
       setErrorMessage('A network error occurred while sending your inquiry. Please try again.');
     } finally {
@@ -69,162 +65,157 @@ export default function Contact({ onAddContact }: ContactProps) {
   };
 
   const handleCopyEmail = () => {
+    trackEvent('email_copy', { page_path: '/contact' });
     navigator.clipboard.writeText(targetEmail);
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2500);
   };
 
   return (
-    <div className="relative pb-20">
-      <SEO 
-        title="Contact Us - InviSurf Support & Inquiries" 
+    <div className="relative bg-black pb-24">
+      <SEO
+        title="Contact Us - InviSurf Support & Inquiries"
         description="Get in touch with the InviSurf team for trial questions, software deployment inquiries, and feedback. Send us a message directly."
       />
 
-      {/* Background radial glow */}
-      <div className="absolute top-[-150px] right-10 w-[550px] h-[500px] bg-purple-950/20 blur-[130px] rounded-full pointer-events-none z-0" />
-      <div className="absolute bottom-[-100px] left-10 w-[400px] h-[400px] bg-purple-900/10 blur-[120px] rounded-full pointer-events-none z-0" />
-
-      {/* Main Container */}
-      <div className="relative pt-16 px-4 sm:px-6 lg:px-8 z-10 max-w-5xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          
-          {/* Left Column: Context & Direct Contact Details */}
+      <div className="uizard-page-hero-bg pt-16 sm:pt-20 pb-8 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          {/* Left Column */}
           <div className="lg:col-span-5 space-y-6">
             <div className="space-y-3">
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
-                Get in Touch with InviSurf
+              <h1 className="font-display text-4xl sm:text-5xl font-medium tracking-[-0.025em] leading-[1.08] uizard-hero-heading">
+                Get in touch
               </h1>
-              <p className="text-zinc-400 text-sm leading-relaxed">
-                Have questions about the trial version, compatibility with your conferencing software, or upcoming commercial features? Send us a direct inquiry.
+              <p className="text-white/70 text-[15px] leading-relaxed">
+                Questions about the trial version, conferencing compatibility, or upcoming team features? Send us a direct message.
               </p>
             </div>
 
-            {/* Direct Email Card */}
-            <div className="p-5 bg-[#111111] border border-white/10 rounded-2xl space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5 text-zinc-300">
-                  <div className="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
-                    <Mail className="w-4 h-4" />
+            <div className="uizard-card-dark p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-lg bg-[#6419ff]/20 border border-[#a881fe]/30 flex items-center justify-center text-[#c7afff] flex-shrink-0">
+                    <Mail className="w-4 h-4" strokeWidth={1.9} />
                   </div>
-                  <div>
-                    <span className="text-[10px] uppercase font-mono text-zinc-400 block">Direct Inquiries</span>
-                    <span className="text-xs font-medium text-white block">{targetEmail}</span>
+                  <div className="min-w-0">
+                    <span className="text-[11px] uppercase tracking-wider text-white/45 block">
+                      Direct email
+                    </span>
+                    <span className="text-[13px] font-semibold text-white truncate block">
+                      {targetEmail}
+                    </span>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-white transition-all cursor-pointer text-xs flex items-center gap-1.5"
-                  title="Copy email address"
+                  className="px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] text-white/85 hover:text-white transition-colors cursor-pointer text-xs flex items-center gap-1.5 flex-shrink-0"
                   aria-label="Copy email address"
                 >
                   {copiedEmail ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="text-[11px] text-emerald-400">Copied</span>
+                      <Check className="w-3.5 h-3.5 text-[#61b1ff]" />
+                      <span className="text-[#61b1ff]">Copied</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-3.5 h-3.5" />
-                      <span className="text-[11px]">Copy</span>
+                      <span>Copy</span>
                     </>
                   )}
                 </button>
               </div>
-              <p className="text-xs text-zinc-400 leading-relaxed pt-1 border-t border-white/5">
-                Every inquiry submitted through the form is routed directly to this address. Replies typically within 24 hours.
+              <p className="text-xs text-white/55 leading-relaxed pt-2 border-t border-white/[0.08]">
+                Messages sent through this form go straight to this inbox. Replies typically arrive within 24 hours.
               </p>
             </div>
 
-            {/* Privacy Promise */}
-            <div className="p-5 bg-[#111111] border border-white/10 rounded-2xl space-y-2">
-              <div className="flex items-center gap-2 text-purple-400 text-xs font-semibold">
-                <Lock className="w-4 h-4" />
-                <span>Zero Telemetry & Confidentiality</span>
+            <div className="uizard-card-dark p-5 space-y-2">
+              <div className="flex items-center gap-2 text-white text-[13px] font-bold">
+                <Lock className="w-4 h-4 text-[#a881fe]" strokeWidth={1.9} />
+                <span>Confidentiality pledge</span>
               </div>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                Your contact details are strictly used to respond to your inquiry. We never share, sell, or disclose correspondence to third parties.
+              <p className="text-xs text-white/55 leading-relaxed">
+                Your contact details are used solely to reply to your inquiry. We never share, sell, or disclose correspondence.
               </p>
             </div>
           </div>
 
-          {/* Right Column: Single Unified Form */}
-          <div className="lg:col-span-7 bg-[#111111] border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl relative">
-            
+          {/* Right Column: Form */}
+          <div className="lg:col-span-7 uizard-card-dark p-6 sm:p-8">
             {isSuccess ? (
               <div className="text-center py-12 px-4 space-y-5 flex flex-col items-center justify-center animate-fade-in">
-                <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
-                  <CheckCircle className="w-8 h-8" />
+                <div className="w-14 h-14 rounded-2xl bg-[#1e90ff]/15 border border-[#61b1ff]/35 flex items-center justify-center text-[#61b1ff]">
+                  <CheckCircle className="w-7 h-7" />
                 </div>
                 <div className="space-y-2 max-w-sm">
-                  <h3 className="text-white font-bold text-xl">Inquiry Sent Successfully!</h3>
-                  <p className="text-zinc-400 text-xs leading-relaxed">
-                    Our team will review your message and reply to <strong className="text-purple-300">{submittedEmail || 'your email'}</strong>.
+                  <h3 className="text-white font-bold text-xl">Message sent</h3>
+                  <p className="text-white/65 text-sm leading-relaxed">
+                    We will review your inquiry and reply to{' '}
+                    <strong className="text-white">{submittedEmail || 'your email'}</strong>.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsSuccess(false)}
-                  className="px-6 py-2.5 bg-white/5 hover:bg-white/10 text-white text-xs font-semibold rounded-xl border border-white/10 transition-colors cursor-pointer"
+                  className="btn-uizard-blue h-[42px] px-5 rounded-[8px] text-[14px]"
                 >
                   Send Another Message
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="border-b border-white/5 pb-4 mb-2">
-                  <h2 className="text-white font-bold text-lg">Send a Message</h2>
-                  <p className="text-zinc-400 text-xs mt-0.5">Fill in the details below to reach out directly.</p>
+                <div className="border-b border-white/[0.1] pb-4">
+                  <h2 className="text-white font-bold text-xl tracking-[-0.01em]">
+                    Send a message
+                  </h2>
+                  <p className="text-white/55 text-xs mt-1">
+                    Fill in the details below and we will get back to you directly.
+                  </p>
                 </div>
 
-                {/* Error Banner */}
                 {errorMessage && (
-                  <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-xs text-red-300 flex items-start gap-3">
+                  <div className="p-3.5 bg-red-500/10 border border-red-500/25 rounded-xl text-xs text-red-300 flex items-start gap-2.5">
                     <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
-                    <div className="space-y-1">
-                      <div className="font-semibold text-red-200">Notice</div>
-                      <div className="leading-relaxed text-[11px] text-red-300">{errorMessage}</div>
-                    </div>
+                    <div className="leading-relaxed">{errorMessage}</div>
                   </div>
                 )}
 
-                {/* 1. Name */}
-                <div className="space-y-1.5">
-                  <label htmlFor="contact_name" className="block text-xs font-medium text-zinc-300">
-                    Name <span className="text-purple-400">*</span>
-                  </label>
-                  <input
-                    id="contact_name"
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Your full name"
-                    className="w-full bg-[#0A0A0A] border border-white/10 hover:border-white/20 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 rounded-xl px-4 py-3 text-xs text-white placeholder:text-zinc-600 focus:outline-none transition-all"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label htmlFor="contact_name" className="block text-xs font-semibold text-white/80">
+                      Name <span className="text-[#a881fe]">*</span>
+                    </label>
+                    <input
+                      id="contact_name"
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Your full name"
+                      className="w-full bg-black border border-white/[0.12] hover:border-white/[0.24] focus:border-[#a881fe] rounded-xl px-3.5 py-2.5 text-[14px] text-white placeholder:text-white/30 focus:outline-none transition-colors"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label htmlFor="contact_email" className="block text-xs font-semibold text-white/80">
+                      Email <span className="text-[#a881fe]">*</span>
+                    </label>
+                    <input
+                      id="contact_email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@company.com"
+                      className="w-full bg-black border border-white/[0.12] hover:border-white/[0.24] focus:border-[#a881fe] rounded-xl px-3.5 py-2.5 text-[14px] text-white placeholder:text-white/30 focus:outline-none transition-colors"
+                    />
+                  </div>
                 </div>
 
-                {/* 2. Email */}
                 <div className="space-y-1.5">
-                  <label htmlFor="contact_email" className="block text-xs font-medium text-zinc-300">
-                    Email Address <span className="text-purple-400">*</span>
-                  </label>
-                  <input
-                    id="contact_email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@company.com"
-                    className="w-full bg-[#0A0A0A] border border-white/10 hover:border-white/20 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 rounded-xl px-4 py-3 text-xs text-white placeholder:text-zinc-600 focus:outline-none transition-all"
-                  />
-                </div>
-
-                {/* 3. Subject */}
-                <div className="space-y-1.5">
-                  <label htmlFor="contact_subject" className="block text-xs font-medium text-zinc-300">
-                    Subject <span className="text-purple-400">*</span>
+                  <label htmlFor="contact_subject" className="block text-xs font-semibold text-white/80">
+                    Subject <span className="text-[#a881fe]">*</span>
                   </label>
                   <input
                     id="contact_subject"
@@ -232,15 +223,14 @@ export default function Contact({ onAddContact }: ContactProps) {
                     required
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
-                    placeholder="e.g. Trial version inquiry, Windows/Mac support, or Feature question"
-                    className="w-full bg-[#0A0A0A] border border-white/10 hover:border-white/20 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 rounded-xl px-4 py-3 text-xs text-white placeholder:text-zinc-600 focus:outline-none transition-all"
+                    placeholder="Trial inquiry, Windows/Mac support, or feature question"
+                    className="w-full bg-black border border-white/[0.12] hover:border-white/[0.24] focus:border-[#a881fe] rounded-xl px-3.5 py-2.5 text-[14px] text-white placeholder:text-white/30 focus:outline-none transition-colors"
                   />
                 </div>
 
-                {/* 4. Description */}
                 <div className="space-y-1.5">
-                  <label htmlFor="contact_description" className="block text-xs font-medium text-zinc-300">
-                    Description <span className="text-purple-400">*</span>
+                  <label htmlFor="contact_description" className="block text-xs font-semibold text-white/80">
+                    Message <span className="text-[#a881fe]">*</span>
                   </label>
                   <textarea
                     id="contact_description"
@@ -248,34 +238,31 @@ export default function Contact({ onAddContact }: ContactProps) {
                     rows={5}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Please detail your question, operating system version, or requirements..."
-                    className="w-full bg-[#0A0A0A] border border-white/10 hover:border-white/20 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 rounded-xl px-4 py-3 text-xs text-white placeholder:text-zinc-600 focus:outline-none transition-all resize-none"
+                    placeholder="Describe your question, OS version, or requirements..."
+                    className="w-full bg-black border border-white/[0.12] hover:border-white/[0.24] focus:border-[#a881fe] rounded-xl px-3.5 py-2.5 text-[14px] text-white placeholder:text-white/30 focus:outline-none transition-colors resize-none"
                   />
                 </div>
 
-                {/* Submit button */}
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-3.5 px-6 bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] hover:from-[#7C3AED] hover:to-[#5B21B6] text-white text-xs font-bold rounded-xl shadow-lg shadow-purple-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="btn-uizard-purple w-full h-[46px] rounded-[10px] text-[15px]"
                 >
                   {isLoading ? (
-                    <span className="flex items-center gap-2">
+                    <>
                       <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      <span>Sending...</span>
-                    </span>
+                      <span>Sending…</span>
+                    </>
                   ) : (
-                    <span className="flex items-center gap-2">
+                    <>
                       <Send className="w-4 h-4" />
                       <span>Send Inquiry</span>
-                    </span>
+                    </>
                   )}
                 </button>
               </form>
             )}
-
           </div>
-
         </div>
       </div>
     </div>

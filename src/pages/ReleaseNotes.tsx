@@ -1,7 +1,6 @@
-import React from 'react';
-import { Sparkles, Calendar, CheckCircle2 } from 'lucide-react';
+import { Calendar, CheckCircle2 } from 'lucide-react';
+import { motion } from 'motion/react';
 import SEO from '../seo';
-import Logo from '../components/Logo';
 import releasesData from '../data/releases.json';
 
 interface ReleaseItem {
@@ -16,110 +15,106 @@ export default function ReleaseNotes() {
   const releases: ReleaseItem[] = releasesData;
 
   return (
-    <div className="relative pb-24">
-      <SEO 
-        title="Release Notes - InviSurf Browser Version History" 
+    <div className="relative bg-black pb-24">
+      <SEO
+        title="Release Notes - InviSurf Browser Version History"
         description="Explore the latest updates, features, and improvements across InviSurf browser releases."
       />
 
-      {/* Ambient background glow */}
-      <div className="absolute top-[-160px] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-purple-950/20 blur-[140px] rounded-full pointer-events-none z-0" />
-
-      {/* Page Header - No unnecessary chips */}
-      <section className="relative pt-20 pb-12 px-4 sm:px-6 lg:px-8 z-10 max-w-4xl mx-auto text-center space-y-3">
-        <div className="flex justify-center mb-3">
-          <Logo size={48} />
-        </div>
-        <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+      <section className="uizard-page-hero-bg pt-20 pb-12 px-4 sm:px-6 lg:px-8 text-center space-y-3">
+        <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.025em] uizard-hero-heading">
           Release Notes
         </h1>
-        <p className="text-zinc-400 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
-          Stay informed with every new update, enhancement, and feature added to the InviSurf browser.
+        <p className="text-white/65 text-base sm:text-lg max-w-xl mx-auto leading-relaxed">
+          Updates, fixes, and features shipped across InviSurf browser builds.
         </p>
       </section>
 
-      {/* Centered Vertical Timeline */}
-      <section className="relative px-4 sm:px-6 lg:px-8 z-10 max-w-5xl mx-auto">
+      <section className="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
         <div className="relative">
-          
-          {/* Center Vertical Spine Line */}
-          <div 
-            className="hidden md:block absolute left-1/2 top-4 bottom-8 -translate-x-1/2 w-0.5 bg-gradient-to-b from-purple-500 via-purple-600/40 to-white/5" 
-            aria-hidden="true" 
+          <div
+            className="hidden md:block absolute left-1/2 top-4 bottom-8 -translate-x-1/2 w-px bg-white/[0.12]"
+            aria-hidden="true"
           />
-          {/* Mobile left spine line */}
-          <div 
-            className="md:hidden absolute left-5 top-4 bottom-8 w-0.5 bg-gradient-to-b from-purple-500 via-purple-600/40 to-white/5" 
-            aria-hidden="true" 
+          <div
+            className="md:hidden absolute left-4 top-4 bottom-8 w-px bg-white/[0.12]"
+            aria-hidden="true"
           />
 
-          {/* Timeline Items */}
-          <div className="space-y-12 md:space-y-16">
+          <div className="space-y-10 md:space-y-12">
             {releases.map((item, index) => {
               const isEven = index % 2 === 0;
               const isLatest = index === 0;
 
               return (
-                <div 
-                  key={item.version} 
-                  className="relative flex flex-col md:flex-row items-center"
+                <motion.div
+                  key={item.version}
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                  className="relative flex flex-col md:flex-row items-start md:items-center"
                 >
-                  
-                  {/* Center Node Dot (on the spine) */}
-                  <div className="absolute left-5 md:left-1/2 -translate-x-1/2 z-20 flex items-center justify-center">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
-                      isLatest 
-                        ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/50 ring-4 ring-purple-950' 
-                        : 'bg-[#181622] border border-purple-500/40 text-purple-300'
-                    }`}>
-                      <span className="w-2.5 h-2.5 rounded-full bg-white" />
-                    </div>
+                  <div className="absolute left-4 md:left-1/2 top-7 md:top-1/2 -translate-x-1/2 md:-translate-y-1/2 z-20 flex items-center justify-center">
+                    <span
+                      className={`w-3 h-3 rounded-full ${
+                        isLatest
+                          ? 'bg-[#a881fe] ring-4 ring-[#6419ff]/35'
+                          : 'bg-white/40 ring-4 ring-black'
+                      }`}
+                    />
                   </div>
 
-                  {/* Left Column (Desktop) */}
-                  <div className={`w-full md:w-1/2 pl-12 md:pl-0 ${isEven ? 'md:pr-12 md:text-right' : 'md:order-2 md:pl-12 md:text-left'}`}>
-                    <div className="bg-[#111111] border border-white/10 hover:border-purple-500/30 rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl transition-all">
-                      
-                      {/* Release Version Header */}
-                      <div className={`flex flex-wrap items-center gap-2.5 ${isEven ? 'md:justify-end' : 'md:justify-start'}`}>
-                        <span className="text-lg sm:text-xl font-extrabold text-white font-mono tracking-tight">
-                          {item.version}
-                        </span>
-                        <div className="flex items-center gap-1.5 text-xs text-zinc-400">
-                          <Calendar className="w-3.5 h-3.5 text-purple-400" />
+                  <div
+                    className={`w-full md:w-1/2 pl-10 md:pl-0 ${
+                      isEven ? 'md:pr-10' : 'md:order-2 md:pl-10'
+                    }`}
+                  >
+                    <article
+                      className={`${isLatest ? 'uizard-card-purple' : 'uizard-card-dark'} p-6 sm:p-7 space-y-4`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <span className="text-lg font-bold text-white font-mono tabular-nums tracking-tight">
+                            {item.version}
+                          </span>
+                          {isLatest && (
+                            <span className="text-[10px] font-bold uppercase tracking-wide text-white bg-white/15 border border-white/25 px-2 py-0.5 rounded-full">
+                              Latest
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1.5 text-xs text-white/60 tabular-nums">
+                          <Calendar className="w-3.5 h-3.5 text-white/45" />
                           <span>{item.date}</span>
                         </div>
                       </div>
 
-                      {/* Release Title */}
-                      <h3 className="text-base sm:text-lg font-bold text-purple-300">
+                      <h2 className="text-base sm:text-lg font-bold text-white">
                         {item.title}
-                      </h3>
+                      </h2>
 
-                      {/* Pointwise List of Descriptions */}
-                      <ul className="space-y-2.5 pt-1 text-left">
+                      <ul className="space-y-2 pt-2 border-t border-white/[0.1]">
                         {item.points.map((point, pIndex) => (
-                          <li key={pIndex} className="flex items-start gap-2.5 text-xs sm:text-sm text-zinc-300 leading-relaxed">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+                          <li
+                            key={pIndex}
+                            className="flex items-start gap-2.5 text-[13px] sm:text-sm text-white/80 leading-relaxed"
+                          >
+                            <CheckCircle2 className="w-4 h-4 text-[#61b1ff] flex-shrink-0 mt-0.5" strokeWidth={2} />
                             <span>{point}</span>
                           </li>
                         ))}
                       </ul>
-
-                    </div>
+                    </article>
                   </div>
 
-                  {/* Empty placeholder for the other side on desktop */}
                   <div className={`hidden md:block md:w-1/2 ${isEven ? 'md:order-2' : ''}`} />
-
-                </div>
+                </motion.div>
               );
             })}
           </div>
-
         </div>
       </section>
-
     </div>
   );
 }

@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Menu, X, Download, Shield } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Menu, X, ChevronDown, Sparkles } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import Logo from './Logo';
 
 interface NavigationProps {
@@ -7,102 +8,296 @@ interface NavigationProps {
   onNavigate: (path: string) => void;
 }
 
-export default function Navigation({
-  currentPath,
-  onNavigate
-}: NavigationProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+interface DropdownItem {
+  title: string;
+  subtitle: string;
+  path: string;
+}
 
-  // SEO wrapping site navigation links
-  const primaryLinks = [
-    { name: 'Home', path: '/' },
-    { name: 'Features', path: '/features' },
-    { name: 'Download', path: '/download' },
-    { name: 'About', path: '/about' },
-    { name: 'Contact', path: '/contact' }
-  ];
+interface NavMenu {
+  id: string;
+  label: string;
+  accent?: boolean;
+  path?: string;
+  items?: DropdownItem[];
+}
+
+const LEFT_MENUS: NavMenu[] = [
+  {
+    id: 'product',
+    label: 'Product',
+    items: [
+      {
+        title: 'All Browser Features',
+        subtitle: 'Invisible windows, Ghost Windows, themes & search',
+        path: '/features',
+      },
+      {
+        title: 'Download Free Trial',
+        subtitle: 'Windows 10/11 (x64) and macOS Universal builds',
+        path: '/download',
+      },
+      {
+        title: 'Release Notes',
+        subtitle: 'Latest browser updates, fixes, and improvements',
+        path: '/release-notes',
+      },
+    ],
+  },
+  {
+    id: 'privacy',
+    label: 'Stealth Mode',
+    accent: true,
+    items: [
+      {
+        title: 'Screen Share Protection',
+        subtitle: 'Stay hidden from Zoom, Teams, Meet & OBS Studio',
+        path: '/features',
+      },
+      {
+        title: 'Ghost Windows',
+        subtitle: 'Float always on top without stealing typing focus',
+        path: '/features',
+      },
+      {
+        title: 'Privacy Policy',
+        subtitle: 'Zero telemetry and 100% local device storage',
+        path: '/privacy',
+      },
+    ],
+  },
+  {
+    id: 'company',
+    label: 'Company',
+    items: [
+      {
+        title: 'About InviSurf',
+        subtitle: 'Our mission for calm, private presentations',
+        path: '/about',
+      },
+      {
+        title: 'Contact Support',
+        subtitle: 'Questions about trials, compatibility, or teams',
+        path: '/contact',
+      },
+    ],
+  },
+  {
+    id: 'releases',
+    label: 'Releases',
+    path: '/release-notes',
+  },
+];
+
+export default function Navigation({ currentPath, onNavigate }: NavigationProps) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
+
+  const handleMouseEnter = (id: string) => {
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setOpenDropdown(id);
+  };
+
+  const handleMouseLeave = () => {
+    closeTimerRef.current = window.setTimeout(() => {
+      setOpenDropdown(null);
+    }, 120);
+  };
 
   const handleLinkClick = (path: string) => {
     onNavigate(path);
+    setOpenDropdown(null);
     setMobileMenuOpen(false);
   };
 
+  const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    handleLinkClick(path);
+  };
+
   return (
-    <header className="sticky top-0 z-50 w-full flex flex-col font-sans select-none">
-      
-      {/* Primary Navigation Bar */}
-      <div className="w-full bg-[#0A0A0A]/90 backdrop-blur-md border-b border-white/10 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex items-center justify-between h-16">
-          
-          {/* Logo container */}
-          <button 
-            onClick={() => handleLinkClick('/')}
-            className="flex items-center gap-2.5 cursor-pointer text-left bg-transparent border-none p-0 focus:outline-none"
+    <header className="fixed top-0 inset-x-0 z-50 w-full bg-black border-b border-white/[0.08] select-none">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-6">
+        {/* Left: Brand + Primary Menus */}
+        <div className="flex items-center gap-7 lg:gap-9">
+          <a
+            href="/"
+            onClick={(e) => handleAnchorClick(e, '/')}
+            className="flex items-center gap-2.5 cursor-pointer text-left p-1 -ml-1 rounded-lg group transition-opacity hover:opacity-90"
             id="brand_logo"
             aria-label="InviSurf Home"
           >
-            <Logo size={34} />
-            <span className="text-white font-extrabold text-lg sm:text-xl tracking-tight leading-none">
+            <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center p-1 shadow-sm transition-transform duration-200 group-hover:scale-105">
+              <Logo size={22} />
+            </div>
+            <span className="font-display text-white font-semibold text-xl tracking-[-0.02em] leading-none">
               InviSurf
             </span>
-          </button>
+          </a>
 
-          {/* Desktop Navigation links */}
-          <nav className="hidden md:flex items-center gap-1.5" aria-label="Main Navigation">
-            {primaryLinks.map((item) => {
-              const active = currentPath === item.path;
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Main Navigation">
+            {LEFT_MENUS.map((menu) => {
+              const hasItems = Boolean(menu.items?.length);
+              const isOpen = openDropdown === menu.id;
+              const isActive = menu.path === currentPath;
+
               return (
-                <button
-                  key={item.path}
-                  onClick={() => handleLinkClick(item.path)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold tracking-wide transition-all duration-200 cursor-pointer ${
-                    active
-                      ? 'bg-purple-600/20 text-purple-300 border border-purple-500/30'
-                      : 'text-zinc-400 hover:text-white border border-transparent hover:bg-white/5'
-                  }`}
+                <div
+                  key={menu.id}
+                  className="relative"
+                  onMouseEnter={() => hasItems && handleMouseEnter(menu.id)}
+                  onMouseLeave={() => hasItems && handleMouseLeave()}
                 >
-                  {item.name}
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => (menu.path ? handleLinkClick(menu.path) : setOpenDropdown(isOpen ? null : menu.id))}
+                    aria-expanded={hasItems ? isOpen : undefined}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[15px] font-bold tracking-[-0.01em] whitespace-nowrap transition-colors duration-150 cursor-pointer ${
+                      menu.accent
+                        ? 'text-[#a881fe] hover:text-[#c7afff]'
+                        : isActive || isOpen
+                        ? 'text-white'
+                        : 'text-white/90 hover:text-white'
+                    }`}
+                  >
+                    {menu.accent && <Sparkles className="w-4 h-4 text-[#a881fe]" strokeWidth={2} />}
+                    <span>{menu.label}</span>
+                    {hasItems && (
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 opacity-70 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    )}
+                  </button>
+
+                  <AnimatePresence>
+                    {hasItems && isOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                        className="absolute left-0 top-full pt-2 w-[290px] z-50"
+                      >
+                        <div className="bg-[#0e0e11] border border-white/[0.11] rounded-xl p-2 shadow-2xl shadow-black/80">
+                          {menu.items!.map((item) => (
+                            <a
+                              key={item.title}
+                              href={item.path}
+                              onClick={(e) => handleAnchorClick(e, item.path)}
+                              className="w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-white/[0.06] transition-colors duration-150 cursor-pointer block group"
+                            >
+                              <span className="block text-[14px] font-bold text-white group-hover:text-[#c7afff] transition-colors">
+                                {item.title}
+                              </span>
+                              <span className="block text-[12px] text-white/55 mt-0.5 leading-snug">
+                                {item.subtitle}
+                              </span>
+                            </a>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               );
             })}
           </nav>
+        </div>
 
-          {/* Mobile Menu Hamburger Button */}
-          <div className="flex md:hidden items-center">
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 text-zinc-400 hover:text-white transition-colors cursor-pointer"
-              aria-label="Toggle Navigation Menu"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
+        {/* Right: Secondary Links + Glossy Blue CTA */}
+        <div className="hidden lg:flex items-center gap-5">
+          <a
+            href="/about"
+            onClick={(e) => handleAnchorClick(e, '/about')}
+            className="text-[15px] font-bold tracking-[-0.01em] text-white/85 hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+          >
+            About
+          </a>
+          <a
+            href="/contact"
+            onClick={(e) => handleAnchorClick(e, '/contact')}
+            className="text-[15px] font-bold tracking-[-0.01em] text-white/85 hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+          >
+            Contact
+          </a>
+          <a
+            href="/download"
+            onClick={(e) => handleAnchorClick(e, '/download')}
+            className="btn-uizard-blue h-[38px] px-4 rounded-[8px] text-[15px]"
+          >
+            Download Free Trial
+          </a>
+        </div>
 
+        {/* Mobile Hamburger */}
+        <div className="flex lg:hidden items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => handleLinkClick('/download')}
+            className="btn-uizard-blue h-[34px] px-3 rounded-[8px] text-[13px]"
+          >
+            Free Trial
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="p-2 rounded-lg text-white/80 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-[#0F0F12] border-b border-white/10 px-4 pt-3 pb-5 space-y-2 shadow-2xl animate-fade-in">
-          {primaryLinks.map((item) => {
-            const active = currentPath === item.path;
-            return (
-              <button
-                key={item.path}
-                onClick={() => handleLinkClick(item.path)}
-                className={`w-full text-left px-4 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition-all cursor-pointer flex items-center justify-between ${
-                  active
-                    ? 'bg-purple-600/20 text-purple-300 border border-purple-500/30'
-                    : 'text-zinc-400 hover:text-white hover:bg-white/5'
-                }`}
-              >
-                <span>{item.name}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.nav
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            aria-label="Mobile Navigation"
+            className="lg:hidden bg-[#0a0a0d] border-b border-white/[0.1] px-4 pt-2 pb-5 space-y-1 shadow-2xl shadow-black/80"
+          >
+            {[
+              { name: 'Home', path: '/' },
+              { name: 'Features', path: '/features' },
+              { name: 'Download Free Trial', path: '/download' },
+              { name: 'Release Notes', path: '/release-notes' },
+              { name: 'About', path: '/about' },
+              { name: 'Contact', path: '/contact' },
+              { name: 'Privacy Policy', path: '/privacy' },
+            ].map((item) => {
+              const active = currentPath === item.path;
+              return (
+                <a
+                  key={item.path}
+                  href={item.path}
+                  onClick={(e) => handleAnchorClick(e, item.path)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`block w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#6419ff]/20 text-white border border-[#a881fe]/30'
+                      : 'text-white/75 hover:text-white hover:bg-white/[0.05] border border-transparent'
+                  }`}
+                >
+                  {item.name}
+                </a>
+              );
+            })}
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

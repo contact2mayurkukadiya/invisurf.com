@@ -88,13 +88,20 @@ if (fs.existsSync(clientAssetsDir)) {
   console.log('[prerender] Copied client assets to dist/assets successfully.');
 }
 
-// Copy public assets from dist/client to dist root (e.g. svg icons, robots.txt, sitemap.xml)
+// Copy public assets and subdirectories (e.g. svg icons, robots.txt, sitemap.xml, installers/)
+// from dist/client to dist root
 const clientFiles = fs.readdirSync(clientDist);
 for (const file of clientFiles) {
   const src = path.join(clientDist, file);
   const dest = path.join(rootDist, file);
+  if (file === 'assets' || routes.some((r) => r !== '/' && file === r.slice(1))) {
+    continue;
+  }
   const stat = fs.statSync(src);
-  if (stat.isFile() && !fs.existsSync(dest)) {
+  if (stat.isDirectory()) {
+    fs.cpSync(src, dest, { recursive: true });
+    console.log(`[prerender] Copied directory dist/client/${file} -> dist/${file}`);
+  } else if (stat.isFile() && !fs.existsSync(dest)) {
     fs.copyFileSync(src, dest);
   }
 }

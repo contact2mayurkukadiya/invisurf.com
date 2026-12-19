@@ -1,340 +1,490 @@
-import { useState } from 'react';
-import { 
-  Shield, 
-  Lock, 
-  EyeOff, 
-  Download, 
-  Apple, 
-  CheckCircle2, 
-  Sparkles, 
-  ArrowRight, 
-  Plus, 
+import { useState, useEffect } from 'react';
+import {
+  EyeOff,
+  CheckCircle2,
+  ArrowRight,
+  Plus,
   Minus,
   Layers,
+  Sparkles,
+  Play,
   Video,
-  Monitor,
-  Laptop
 } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 import SEO from '../seo';
-import Logo from '../components/Logo';
 import BrowserFeatures from '../components/BrowserFeatures';
+import { trackEvent } from '../analytics';
 
 interface HomeProps {
   onNavigate: (path: string) => void;
 }
 
-export default function Home({ onNavigate }: HomeProps) {
-  const [activeFaq, setActiveFaq] = useState<string | null>("faq-1");
+const TYPING_PHRASES = [
+  'Hidden from Zoom screen sharing',
+  'Hidden from Microsoft Teams calls',
+  'Hidden from OBS Studio recordings',
+  'Floating Ghost Windows always on top',
+];
 
-  const faqs = [
-    {
-      id: "faq-1",
-      question: "Can other people see my InviSurf window during Zoom, Teams, or video meetings?",
-      answer: "No. When you share your screen during meetings or presentations, InviSurf simply stays invisible. Meeting attendees and recorders only see your desktop background wallpaper or whichever other apps you choose to show. Your personal tabs, documents, and notes remain completely private."
-    },
-    {
-      id: "faq-2",
-      question: "What is a Ghost Window?",
-      answer: "A Ghost Window is a floating browser window that stays always on top of your screen without stealing your typing focus. You can view research, notes, or reference documents while continuing to type smoothly in Word, Excel, PowerPoint, or any other app without having to switch windows."
-    },
-    {
-      id: "faq-3",
-      question: "Does InviSurf include normal browser features like tabs, bookmarks, and search?",
-      answer: "Yes! InviSurf has all the everyday features you love, including smooth tab dragging, tab pinning, customizable themes, bookmarks, infinite history search, cookie management, visual lens search, and multi-search engine support (Google, DuckDuckGo, Bing, Brave, and more)."
-    },
-    {
-      id: "faq-4",
-      question: "What platforms are supported in the Free Trial version?",
-      answer: "The free trial is available for Windows (Windows 10 & 11) and Mac (both Apple Silicon M1-M4 and Intel). You can download and start using it immediately with zero setup hassles."
-    },
-    {
-      id: "faq-5",
-      question: "When is the Full Commercial Version coming?",
-      answer: "The Full Commercial Version is coming soon with centralized team management and multi-device sync. The Free Trial is available right now for individual evaluation."
+const COMPATIBLE_APPS = [
+  'Zoom',
+  'Microsoft Teams',
+  'Google Meet',
+  'OBS Studio',
+  'Discord',
+  'Loom',
+  'Slack',
+];
+
+const FAQS = [
+  {
+    id: 'faq-1',
+    question: 'Can other people see my InviSurf window during Zoom, Teams, or video meetings?',
+    answer:
+      'No. When you share your screen during meetings or presentations, InviSurf stays invisible. Meeting attendees and recorders only see your desktop background wallpaper or whichever other apps you choose to show. Your personal tabs, documents, and notes remain completely private.',
+  },
+  {
+    id: 'faq-2',
+    question: 'What is a Ghost Window?',
+    answer:
+      'A Ghost Window is a floating browser window that stays always on top of your screen without stealing your typing focus. You can view research, notes, or reference documents while continuing to type smoothly in Word, Excel, PowerPoint, or any other app without having to switch windows.',
+  },
+  {
+    id: 'faq-3',
+    question: 'Does InviSurf include normal browser features like tabs, bookmarks, and search?',
+    answer:
+      'Yes! InviSurf includes all the everyday features you expect, including smooth tab dragging, tab pinning, customizable themes, bookmarks, infinite history search, cookie management, visual lens search, and multi-search engine support (Google, DuckDuckGo, Bing, Brave, and more).',
+  },
+  {
+    id: 'faq-4',
+    question: 'What platforms are supported in the Free Trial version?',
+    answer:
+      'The free trial is available for Windows (Windows 10 & 11) and Mac (both Apple Silicon M1–M4 and Intel). You can download and start using it immediately with zero setup hassles.',
+  },
+  {
+    id: 'faq-5',
+    question: 'When is the Full Commercial Version coming?',
+    answer:
+      'The Full Commercial Version is coming soon with centralized team management and multi-device sync. The Free Trial is available right now for individual evaluation.',
+  },
+];
+
+function TypingPrompt() {
+  const [phraseIndex, setPhraseIndex] = useState(0);
+  const [displayText, setDisplayText] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    const currentPhrase = TYPING_PHRASES[phraseIndex];
+    let delay = isDeleting ? 28 : 52;
+    let timer: number;
+
+    if (!isDeleting && displayText.length === currentPhrase.length) {
+      delay = 1500;
+      timer = window.setTimeout(() => setIsDeleting(true), delay);
+    } else if (isDeleting && displayText.length === 0) {
+      setIsDeleting(false);
+      setPhraseIndex((prev) => (prev + 1) % TYPING_PHRASES.length);
+      return;
+    } else {
+      timer = window.setTimeout(() => {
+        setDisplayText(
+          isDeleting
+            ? currentPhrase.slice(0, displayText.length - 1)
+            : currentPhrase.slice(0, displayText.length + 1)
+        );
+      }, delay);
     }
-  ];
+
+    return () => window.clearTimeout(timer);
+  }, [displayText, isDeleting, phraseIndex]);
 
   return (
-    <div className="relative">
-      
-      {/* SEO Metadata */}
-      <SEO 
-        title="InviSurf - Private Browser with Ghost Windows & Screen Share Protection" 
+    <div className="flex-1 text-left py-2.5 sm:py-0 min-h-[26px] flex items-center text-[14px] sm:text-[15px] text-zinc-700 font-medium truncate">
+      <span>{displayText}</span>
+      <span className="prompt-caret inline-block w-[2px] h-4 bg-[#6419ff] ml-0.5 flex-shrink-0" aria-hidden="true" />
+    </div>
+  );
+}
+
+export default function Home({ onNavigate }: HomeProps) {
+  const [activeFaq, setActiveFaq] = useState<string | null>('faq-1');
+
+  return (
+    <div className="relative bg-black">
+      <SEO
+        title="InviSurf - Private Browser with Ghost Windows & Screen Share Protection"
         description="Browse privately during meetings. InviSurf stays hidden from Zoom, Teams, Google Meet, and screen recorders. Enjoy Ghost Windows that stay always on top without stealing focus. Download the free trial."
         schemaType="SoftwareApplication"
       />
 
-      {/* Hero Visual Blur Orbs */}
-      <div className="absolute top-[-100px] left-1/2 -translate-x-1/2 w-[700px] h-[450px] bg-purple-600/15 blur-[140px] rounded-full pointer-events-none z-0" />
-      <div className="absolute bottom-[-50px] right-[-50px] w-[350px] h-[350px] bg-purple-900/20 blur-[120px] rounded-full pointer-events-none z-0" />
-
-      {/* HERO SECTION */}
-      <section className="relative pt-20 pb-14 px-4 sm:px-6 lg:px-8 z-10 max-w-7xl mx-auto text-center space-y-8">
-        
-        {/* Display Headline */}
-        <div className="space-y-4 max-w-4xl mx-auto">
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-[1.1]">
-            Browse <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-400">Invisibly</span>.<br />Share Fearlessly.
-          </h1>
-          <p className="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto leading-relaxed">
-            The private browser that stays completely hidden during Zoom calls, Teams meetings, and screen recordings. Plus, enjoy floating Ghost Windows that stay on top without interrupting your work.
-          </p>
-        </div>
-
-        {/* Hero Navigation Actions (Download button removed, reserved for Download page) */}
-        <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5 max-w-xl mx-auto">
-          <button
-            onClick={() => onNavigate('/features')}
-            className="w-full sm:w-auto px-7 py-4 bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] hover:from-[#7C3AED] hover:to-[#5B21B6] text-white font-bold rounded-2xl shadow-xl shadow-purple-500/25 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer text-sm flex items-center justify-center gap-2.5"
+      {/* HERO + VIDEO + COMPATIBILITY STRIP (Dark Purple Atmospheric Gradient) */}
+      <section className="uizard-hero-bg relative pt-20 sm:pt-24 pb-16 px-4 sm:px-6 lg:px-8 overflow-x-clip">
+        <div className="max-w-5xl mx-auto text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-6"
           >
-            <span>Explore Browser Features</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-          
-          <button
-            onClick={() => onNavigate('/about')}
-            className="w-full sm:w-auto px-7 py-4 bg-[#141416] hover:bg-[#1a1a1e] text-white font-bold rounded-2xl border border-white/10 hover:border-white/20 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2.5 text-sm"
+            <h1 className="font-display text-[2.75rem] sm:text-[4rem] lg:text-[4.5rem] font-medium tracking-[-0.025em] leading-[1.03] uizard-hero-heading">
+              Browse invisibly.
+              <br />
+              Share fearlessly.
+            </h1>
+
+            <p className="text-base sm:text-lg text-white/80 max-w-2xl mx-auto leading-relaxed">
+              The private browser that stays completely hidden during Zoom calls, Teams meetings, and screen recordings—plus floating Ghost Windows that stay on top without interrupting your work.
+            </p>
+
+            {/* Uizard-style white rounded bar with animated text + flush glossy purple button */}
+            <div className="pt-3 max-w-2xl mx-auto">
+              <div className="bg-white rounded-[12px] p-1.5 pl-4 sm:pl-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shadow-[0_14px_40px_rgba(100,25,255,0.28)]">
+                <TypingPrompt />
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/download')}
+                  className="btn-uizard-purple h-[48px] px-6 rounded-[10px] text-[15px] flex-shrink-0"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>Download Free Trial</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Subtle Trust Line */}
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-1 text-[13px] text-white/65">
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-[#61b1ff]" strokeWidth={2} />
+                <span>No credit card required</span>
+              </span>
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-[#61b1ff]" strokeWidth={2} />
+                <span>Windows &amp; macOS</span>
+              </span>
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-[#61b1ff]" strokeWidth={2} />
+                <span>Private &amp; zero tracking</span>
+              </span>
+            </div>
+          </motion.div>
+
+          {/* DEDICATED VIDEO PLACEHOLDER FRAME (Uizard purple glass frame) */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-14 max-w-5xl mx-auto"
           >
-            <span>Our Mission & Story</span>
-          </button>
-        </div>
+            <div className="uizard-video-frame">
+              {/*
+                VIDEO SLOT:
+                When your demo video is ready, replace the placeholder div below with:
+                <video
+                  src="/demo.mp4"
+                  poster="/demo-poster.jpg"
+                  controls
+                  playsInline
+                  className="w-full h-full object-cover rounded-[16px]"
+                />
+              */}
+              <div className="relative aspect-video w-full rounded-[16px] bg-[#07030f] border border-white/[0.08] overflow-hidden flex flex-col items-center justify-center gap-5 p-6">
+                {/* Soft inner horizon glow */}
+                <div
+                  className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(100,25,255,0.22),transparent_62%)] pointer-events-none"
+                  aria-hidden="true"
+                />
 
-        {/* Trust Points */}
-        <div className="flex flex-wrap items-center justify-center gap-6 pt-3 text-xs text-zinc-400">
-          <span className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <span>No Credit Card Required</span>
-          </span>
-          <span className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <span>Instant Free Trial</span>
-          </span>
-          <span className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <span>Private & Zero Tracking</span>
-          </span>
-        </div>
+                {/* Minimal top browser bar chrome preview */}
+                <div className="absolute top-0 inset-x-0 h-10 bg-black/50 border-b border-white/[0.07] px-4 flex items-center justify-between">
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+                  </div>
+                  <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-mono text-white/40">
+                    <Video className="w-3 h-3 text-[#a881fe]" />
+                    <span>InviSurf Product Demo · 16:9</span>
+                  </div>
+                  <div className="w-10" aria-hidden="true" />
+                </div>
 
+                {/* Centered Play Button Placeholder */}
+                <div className="relative z-10 flex flex-col items-center gap-4 pt-6">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#6419ff]/25 border border-[#a881fe]/50 flex items-center justify-center shadow-[0_0_40px_rgba(100,25,255,0.45)]">
+                    <Play className="w-7 h-7 sm:w-8 sm:h-8 text-white fill-white/90 ml-1" />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-base sm:text-lg font-bold text-white tracking-[-0.01em]">
+                      Product demo video coming soon
+                    </p>
+                    <p className="text-[13px] sm:text-sm text-white/55 max-w-md mx-auto">
+                      This space is reserved for your screen-sharing invisibility &amp; Ghost Window walkthrough.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* COMPATIBILITY STRIP (mirrors Uizard trust logo strip with edge fades) */}
+          <div className="mt-16 space-y-6">
+            <p className="text-[14px] font-medium text-white/60">
+              Stays invisible during screen sharing and recording on the apps you use every day
+            </p>
+            <div className="edge-fade-x overflow-hidden">
+              <div className="flex flex-wrap items-center justify-center gap-x-9 gap-y-4 sm:gap-x-12 py-1">
+                {COMPATIBLE_APPS.map((app) => (
+                  <span
+                    key={app}
+                    className="text-white/55 hover:text-white transition-colors duration-200 font-display text-lg sm:text-xl font-semibold tracking-[-0.02em] select-none"
+                  >
+                    {app}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
-      {/* COMPREHENSIVE BROWSER FEATURES SECTION */}
-      <BrowserFeatures />
+      {/* ASYMMETRIC BENTO FEATURE GRID */}
+      <BrowserFeatures onNavigate={onNavigate} showHeaderCta />
 
-      {/* TWO FLAGSHIP CAPABILITIES HIGHLIGHT */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-white/5 z-10 max-w-7xl mx-auto relative">
+      {/* TWO FLAGSHIP CAPABILITIES */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 border-t border-white/[0.08] max-w-7xl mx-auto">
         <div className="text-center space-y-3 mb-12 max-w-2xl mx-auto">
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
-            Built for Confident, Frictionless Work
+          <h2 className="text-3xl sm:text-[2.5rem] font-bold tracking-[-0.03em] text-white leading-[1.15]">
+            Built for confident, frictionless work
           </h2>
-          <p className="text-zinc-400 text-sm">
-            Work with total peace of mind, whether you're presenting to clients or multitasking across multiple documents.
+          <p className="text-white/60 text-sm sm:text-base">
+            Present to clients or multitask across documents without worrying about what appears on screen.
           </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          
-          {/* Flagship 1: Invisible Window */}
-          <div className="bg-[#111111] border border-purple-500/20 p-8 rounded-3xl space-y-4 hover:border-purple-500/40 transition-all shadow-xl shadow-purple-950/10">
-            <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
-              <EyeOff className="w-6 h-6" />
-            </div>
-            <h3 className="text-white font-bold text-xl">Invisible to Other Apps</h3>
-            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-              When presenting your screen in Zoom, Teams, Google Meet, or recording with screen capture software, InviSurf stays completely hidden from view. Attendees only see what you intended to share.
-            </p>
-            <div className="pt-2 text-xs text-zinc-300 space-y-1.5">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                <span>Zero accidental leaks of open tabs, chats, or passwords</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                <span>Works smoothly during full-screen or window sharing</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Flagship 2: Ghost Window */}
-          <div className="bg-[#111111] border border-purple-500/20 p-8 rounded-3xl space-y-4 hover:border-purple-500/40 transition-all shadow-xl shadow-purple-950/10">
-            <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
-              <Layers className="w-6 h-6" />
-            </div>
-            <h3 className="text-white font-bold text-xl">Ghost Windows (Always on Top)</h3>
-            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-              Ghost window stays on top of other applications without stealing your cursor or typing focus. You can reference research, scripts, or instructions while actively working in Word, spreadsheets, or email.
-            </p>
-            <div className="pt-2 text-xs text-zinc-300 space-y-1.5">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                <span>Never click back and forth between overlapping windows</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                <span>Keep your reference notes pinned directly on your display</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* TRIAL VS FULL COMMERCIAL VERSION */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-white/5 z-10 max-w-5xl mx-auto">
-        <div className="text-center space-y-3 mb-12">
-          <h2 className="text-3xl font-extrabold text-white">Trial Version vs Full Version</h2>
-          <p className="text-zinc-400 text-xs sm:text-sm">Trial available today for individual evaluation. Full version for teams is coming soon.</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          
-          {/* Trial Edition Card */}
-          <div className="bg-[#111111] border border-white/10 rounded-3xl p-6 sm:p-8 space-y-6 flex flex-col justify-between">
+          <div className="uizard-card-purple p-8 space-y-4">
+            <div className="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-white">
+              <EyeOff className="w-5 h-5" strokeWidth={1.85} />
+            </div>
+            <h3 className="text-white font-bold text-2xl tracking-[-0.02em]">
+              Invisible to Other Apps
+            </h3>
+            <p className="text-[15px] text-white/75 leading-relaxed">
+              When presenting your screen in Zoom, Teams, Google Meet, or recording with screen capture software, InviSurf stays completely hidden from view. Attendees only see what you intended to share.
+            </p>
+            <ul className="pt-2 text-[14px] text-white/85 space-y-2">
+              <li className="flex items-center gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-[#61b1ff] flex-shrink-0" strokeWidth={2} />
+                <span>Zero accidental leaks of open tabs, chats, or passwords</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-[#61b1ff] flex-shrink-0" strokeWidth={2} />
+                <span>Works smoothly during full-screen or window sharing</span>
+              </li>
+            </ul>
+          </div>
+
+          <div className="uizard-card-dark p-8 space-y-4">
+            <div className="w-11 h-11 rounded-xl bg-[#6419ff]/15 border-[#a881fe]/30 border flex items-center justify-center text-[#c7afff]">
+              <Layers className="w-5 h-5" strokeWidth={1.85} />
+            </div>
+            <h3 className="text-white font-bold text-2xl tracking-[-0.02em]">
+              Ghost Windows (Always on Top)
+            </h3>
+            <p className="text-[15px] text-white/70 leading-relaxed">
+              Ghost windows stay on top of other applications without stealing your cursor or typing focus. Reference research, scripts, or instructions while actively working in Word, spreadsheets, or email.
+            </p>
+            <ul className="pt-2 text-[14px] text-white/80 space-y-2">
+              <li className="flex items-center gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-[#61b1ff] flex-shrink-0" strokeWidth={2} />
+                <span>Never click back and forth between overlapping windows</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-[#61b1ff] flex-shrink-0" strokeWidth={2} />
+                <span>Keep reference notes pinned directly on your display</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* TRIAL VS FULL VERSION */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 border-t border-white/[0.08] max-w-5xl mx-auto">
+        <div className="text-center space-y-2.5 mb-12">
+          <h2 className="text-3xl sm:text-[2.5rem] font-bold tracking-[-0.03em] text-white">
+            Trial vs Full Version
+          </h2>
+          <p className="text-white/60 text-sm sm:text-base">
+            Trial available today for individual evaluation. Full version for teams is coming soon.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="uizard-card-dark p-8 space-y-6 flex flex-col justify-between">
             <div className="space-y-4">
-              <h3 className="text-2xl font-extrabold text-white">Free Trial Version</h3>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                Enjoy full invisible browsing and focus-free Ghost Windows on your personal computer. Available on our Download page.
+              <h3 className="text-2xl font-bold text-white tracking-[-0.02em]">Free Trial Version</h3>
+              <p className="text-[14px] text-white/65 leading-relaxed">
+                Full invisible browsing and focus-free Ghost Windows on your personal computer. Available on the Download page.
               </p>
 
-              <ul className="space-y-2.5 pt-2 text-xs text-zinc-300">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-                  <span>Invisible to Zoom, Teams, Meet & recorders</span>
+              <ul className="space-y-2.5 pt-2 text-[14px] text-white/80">
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#61b1ff] flex-shrink-0" strokeWidth={2} />
+                  <span>Invisible to Zoom, Teams, Meet &amp; recorders</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#61b1ff] flex-shrink-0" strokeWidth={2} />
                   <span>Always-on-top Ghost Windows</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-                  <span>Infinite history, multi-themes & cookie tools</span>
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#61b1ff] flex-shrink-0" strokeWidth={2} />
+                  <span>Infinite history, multi-themes &amp; cookie tools</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-                  <span>Windows 10/11 & macOS Universal builds</span>
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#61b1ff] flex-shrink-0" strokeWidth={2} />
+                  <span>Windows 10/11 &amp; macOS Universal builds</span>
                 </li>
               </ul>
             </div>
 
             <button
-              onClick={() => onNavigate('/features')}
-              className="w-full py-3.5 bg-white/10 hover:bg-white/15 text-white text-xs font-bold rounded-xl border border-white/10 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              type="button"
+              onClick={() => onNavigate('/download')}
+              className="btn-uizard-blue h-[46px] w-full rounded-[10px] text-[15px]"
             >
-              <span>Explore Features</span>
+              <span>Download Free Trial</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Full Commercial Edition Card (Coming Soon) */}
-          <div className="bg-[#12101a] border border-purple-500/30 rounded-3xl p-6 sm:p-8 space-y-6 flex flex-col justify-between relative overflow-hidden">
+          <div className="uizard-card-purple p-8 space-y-6 flex flex-col justify-between">
             <div className="space-y-4">
-              <h3 className="text-2xl font-extrabold text-white">Full Commercial Version</h3>
-              <p className="text-xs text-zinc-400 leading-relaxed">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-2xl font-bold text-white tracking-[-0.02em]">Full Commercial</h3>
+                <span className="text-[11px] font-bold uppercase tracking-wide text-white bg-white/15 border border-white/25 px-2.5 py-0.5 rounded-full">
+                  Coming soon
+                </span>
+              </div>
+              <p className="text-[14px] text-white/75 leading-relaxed">
                 Designed for teams, advisory firms, and companies requiring centralized management and deployment.
               </p>
 
-              <ul className="space-y-2.5 pt-2 text-xs text-zinc-300">
-                <li className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-purple-400 flex-shrink-0" />
+              <ul className="space-y-2.5 pt-2 text-[14px] text-white/90">
+                <li className="flex items-center gap-2.5">
+                  <Sparkles className="w-4 h-4 text-[#d8c7ff] flex-shrink-0" strokeWidth={2} />
                   <span>Central organization and team administration</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-purple-400 flex-shrink-0" />
-                  <span>Encrypted cross-device bookmark & profile sync</span>
+                <li className="flex items-center gap-2.5">
+                  <Sparkles className="w-4 h-4 text-[#d8c7ff] flex-shrink-0" strokeWidth={2} />
+                  <span>Encrypted cross-device bookmark &amp; profile sync</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-purple-400 flex-shrink-0" />
+                <li className="flex items-center gap-2.5">
+                  <Sparkles className="w-4 h-4 text-[#d8c7ff] flex-shrink-0" strokeWidth={2} />
                   <span>Enterprise multi-user licensing</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-purple-400 flex-shrink-0" />
+                <li className="flex items-center gap-2.5">
+                  <Sparkles className="w-4 h-4 text-[#d8c7ff] flex-shrink-0" strokeWidth={2} />
                   <span>Priority customer support</span>
                 </li>
               </ul>
             </div>
 
             <button
+              type="button"
               onClick={() => onNavigate('/contact')}
-              className="w-full py-3.5 bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] hover:from-[#7C3AED] text-white text-xs font-bold rounded-xl shadow-lg shadow-purple-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="btn-uizard-purple h-[46px] w-full rounded-[10px] text-[15px]"
             >
-              <span>Contact Us About Team Plans</span>
+              <span>Contact About Team Plans</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
-
         </div>
       </section>
 
-      {/* FREQUENTLY ASKED QUESTIONS */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-white/5 z-10 max-w-4xl mx-auto">
+      {/* FAQ */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 border-t border-white/[0.08] max-w-3xl mx-auto">
         <div className="text-center space-y-2 mb-12">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Frequently Asked Questions</h2>
+          <h2 className="text-3xl sm:text-[2.25rem] font-bold tracking-[-0.03em] text-white">
+            Frequently Asked Questions
+          </h2>
         </div>
 
-        <div className="space-y-3">
-          {faqs.map((faq) => {
+        <div className="divide-y divide-white/[0.1] border-y border-white/[0.1]">
+          {FAQS.map((faq) => {
             const isOpen = activeFaq === faq.id;
             return (
-              <div 
-                key={faq.id} 
-                className="bg-[#111111] border border-white/10 rounded-2xl overflow-hidden transition-all"
-              >
+              <div key={faq.id}>
                 <button
-                  onClick={() => setActiveFaq(isOpen ? null : faq.id)}
-                  className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer"
+                  type="button"
+                  onClick={() => {
+                    const nextState = isOpen ? null : faq.id;
+                    trackEvent('faq_toggle', {
+                      faq_id: faq.id,
+                      action: isOpen ? 'close' : 'open',
+                    });
+                    setActiveFaq(nextState);
+                  }}
+                  className="w-full py-5 text-left flex items-center justify-between gap-4 cursor-pointer group"
                   aria-expanded={isOpen}
+                  aria-controls={`${faq.id}-panel`}
                 >
-                  <span className="text-sm font-semibold text-white">{faq.question}</span>
-                  <div className="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center text-purple-400 flex-shrink-0">
-                    {isOpen ? <Minus className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-                  </div>
+                  <span className="text-[15px] sm:text-base font-bold text-white/95 group-hover:text-white transition-colors">
+                    {faq.question}
+                  </span>
+                  <span className="w-7 h-7 rounded-lg bg-white/[0.06] group-hover:bg-[#6419ff]/30 flex items-center justify-center text-white/80 flex-shrink-0 transition-colors">
+                    {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                  </span>
                 </button>
-                {isOpen && (
-                  <div className="px-5 pb-5 text-xs text-zinc-400 leading-relaxed border-t border-white/5 pt-3">
-                    {faq.answer}
-                  </div>
-                )}
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      id={`${faq.id}-panel`}
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <p className="pb-5 pr-10 text-[14px] sm:text-[15px] text-white/65 leading-relaxed">
+                        {faq.answer}
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}
         </div>
       </section>
 
-      {/* FINAL TRIAL DOWNLOAD CTA BANNER */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 z-10 max-w-5xl mx-auto mb-16">
-        <div className="bg-gradient-to-r from-purple-950/40 via-[#14121c] to-[#0e0d13] border border-purple-500/30 rounded-3xl p-8 sm:p-12 text-center space-y-6 relative overflow-hidden shadow-2xl">
-          
-          <div className="flex justify-center">
-            <Logo size={48} />
-          </div>
-
-          <div className="space-y-2 max-w-xl mx-auto">
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-              Start Browsing with Confidence
-            </h2>
-            <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed">
-              Download the free InviSurf trial version for Windows or macOS today.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+      {/* BOTTOM CTA */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto mb-8">
+        <div className="uizard-card-purple p-10 sm:p-14 text-center space-y-6">
+          <h2 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.025em] text-white">
+            Start browsing with confidence
+          </h2>
+          <p className="text-white/75 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+            Download the free InviSurf trial for Windows or macOS today.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
             <button
-              onClick={() => onNavigate('/features')}
-              className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] hover:from-[#7C3AED] text-white font-bold text-xs rounded-xl shadow-xl shadow-purple-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              type="button"
+              onClick={() => onNavigate('/download')}
+              className="btn-uizard-blue h-[46px] px-7 rounded-[10px] text-[15px] w-full sm:w-auto"
             >
-              <span>Explore All Features</span>
-              <ArrowRight className="w-4 h-4" />
+              Download Free Trial
             </button>
             <button
+              type="button"
               onClick={() => onNavigate('/contact')}
-              className="w-full sm:w-auto px-6 py-3.5 bg-white/5 hover:bg-white/10 text-white font-semibold text-xs rounded-xl border border-white/10 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="h-[46px] px-7 rounded-[10px] bg-white/10 hover:bg-white/15 border border-white/20 text-white text-[15px] font-bold transition-colors cursor-pointer w-full sm:w-auto"
             >
-              <span>Get in Touch</span>
+              Get in Touch
             </button>
           </div>
-
         </div>
       </section>
-
     </div>
   );
 }

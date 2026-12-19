@@ -4,6 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import { createServer as createViteServer } from 'vite';
 import { sendInquiryEmail } from './src/server/mailer';
+import { saveNotification } from './src/server/notify';
 
 async function startServer() {
   const app = express();
@@ -49,6 +50,26 @@ async function startServer() {
       return res.status(500).json({
         success: false,
         message: 'An unexpected error occurred while sending your inquiry.'
+      });
+    }
+  });
+
+  // Notify Me / Release Alerts subscription API (Neon Postgres)
+  app.post('/api/notify', async (req, res) => {
+    const { email, topic, source } = req.body || {};
+
+    try {
+      const result = await saveNotification({ email, topic, source });
+      return res.status(result.statusCode).json({
+        success: result.success,
+        alreadySubscribed: result.alreadySubscribed,
+        message: result.message,
+      });
+    } catch (err: any) {
+      console.error('[API /api/notify] Internal Error:', err);
+      return res.status(500).json({
+        success: false,
+        message: 'Unable to save your email right now. Please try again later.',
       });
     }
   });
