@@ -45,7 +45,7 @@ async function startServer() {
 
       return res.status(200).json({
         success: true,
-        message: 'Inquiry transmitted successfully to invisibalsurface@gmail.com'
+        message: 'Inquiry transmitted successfully to support@invisurf.com'
       });
     } catch (err: any) {
       console.error('[API /api/contact] Internal Error:', err);

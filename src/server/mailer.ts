@@ -345,7 +345,7 @@ export async function sendInquiryEmail(data: InquiryData): Promise<MailResult> {
   }
 
   const fromEmail = process.env.GMAIL_USER || 'contact2mayurkukadiya@gmail.com';
-  const targetEmail = process.env.INQUIRY_RECIPIENT || 'invisibalsurface@gmail.com';
+  const targetEmail = process.env.INQUIRY_RECIPIENT || 'support@invisurf.com';
   const rawPassword =
     process.env.GMAIL_APP_PASSWORD ||
     process.env.EMAIL_APP_PASSWORD ||

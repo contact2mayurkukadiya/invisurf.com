@@ -26,7 +26,7 @@ const ORGANIZATION_SCHEMA = {
   "description": "InviSurf provides screen-shield invisible browser technology for secure presentations, meetings, and confidential multitasking.",
   "contactPoint": {
     "@type": "ContactPoint",
-    "email": "invisibalsurface@gmail.com",
+    "email": "support@invisurf.com",
     "contactType": "customer support"
   }
 };
@@ -170,8 +170,8 @@ export const seoRoutes: Record<string, SeoConfig> = {
   },
   '/contact': {
     title: 'Contact InviSurf - Support, Feedback & Team Inquiries',
-    description: 'Get in touch with the InviSurf team for trial support, feature inquiries, feedback, or enterprise commercial release questions. Direct email: invisibalsurface@gmail.com.',
-    keywords: 'contact invisurf, invisurf support, feedback, enterprise inquiry, customer service, invisibalsurface@gmail.com',
+    description: 'Get in touch with the InviSurf team for trial support, feature inquiries, feedback, or enterprise commercial release questions. Direct email: support@invisurf.com.',
+    keywords: 'contact invisurf, invisurf support, feedback, enterprise inquiry, customer service, support@invisurf.com',
     canonical: `${BASE_URL}/contact`,
     ogTitle: 'Contact InviSurf Team',
     ogDescription: 'Have a question or feedback regarding InviSurf? Send our team a message directly.',

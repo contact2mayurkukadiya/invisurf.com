@@ -344,7 +344,7 @@ export async function sendInquiryEmail(data: InquiryData): Promise<MailResult> {
   }
 
   const fromEmail = process.env.GMAIL_USER || 'contact2mayurkukadiya@gmail.com';
-  const targetEmail = process.env.INQUIRY_RECIPIENT || 'invisibalsurface@gmail.com';
+  const targetEmail = process.env.INQUIRY_RECIPIENT || 'support@invisurf.com';
   const rawPassword =
     process.env.GMAIL_APP_PASSWORD ||
     process.env.EMAIL_APP_PASSWORD ||
@@ -467,7 +467,7 @@ export default async function handler(req: any, res: any) {
 
     return res.status(200).json({
       success: true,
-      message: 'Inquiry transmitted successfully to invisibalsurface@gmail.com'
+      message: 'Inquiry transmitted successfully to support@invisurf.com'
     });
   } catch (err: any) {
     console.error('[Vercel /api/contact] Internal Error:', err);

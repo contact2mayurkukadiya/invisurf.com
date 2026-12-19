@@ -18,7 +18,7 @@ export default function Contact({ onAddContact }: ContactProps) {
   const [submittedEmail, setSubmittedEmail] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
 
-  const targetEmail = 'invisibalsurface@gmail.com';
+  const targetEmail = 'support@invisurf.com';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

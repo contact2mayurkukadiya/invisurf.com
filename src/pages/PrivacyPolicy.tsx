@@ -78,11 +78,11 @@ export default function PrivacyPolicy() {
               If you have questions or feedback about our privacy commitments, email us directly:
             </p>
             <a
-              href="mailto:invisibalsurface@gmail.com"
+              href="mailto:support@invisurf.com"
               className="inline-flex items-center gap-2 text-[#a881fe] hover:text-white transition-colors pt-1 font-mono text-xs hover:underline link-underline"
             >
               <Mail className="w-4 h-4" />
-              <span>invisibalsurface@gmail.com</span>
+              <span>support@invisurf.com</span>
             </a>
           </div>
         </div>

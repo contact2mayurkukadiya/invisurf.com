@@ -122,7 +122,7 @@ export default function App({ initialPath }: AppProps = {}) {
       email,
       subject,
       description,
-      recipient: 'invisibalsurface@gmail.com',
+      recipient: 'support@invisurf.com',
     });
   };
 
