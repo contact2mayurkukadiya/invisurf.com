@@ -14,7 +14,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import SEO from '../seo';
 import { trackEvent } from '../analytics';
 
-const WINDOWS_INSTALLER_URL = '/Installers/Windows/W_InviSurf_1.0.0.exe';
+const WINDOWS_INSTALLER_URL =
+  'https://github.com/contact2mayurkukadiya/invisurf.com/releases/download/w_v1.0.0/W_InviSurf_1.0.0.exe';
 const WINDOWS_INSTALLER_FILENAME = 'W_InviSurf_1.0.0.exe';
 
 export default function Download() {
@@ -90,6 +91,7 @@ export default function Download() {
 
     const link = document.createElement('a');
     link.href = WINDOWS_INSTALLER_URL;
+    link.rel = 'noopener noreferrer';
     link.download = WINDOWS_INSTALLER_FILENAME;
     document.body.appendChild(link);
     link.click();
