@@ -6,7 +6,6 @@ import {
   Plus,
   Minus,
   Layers,
-  Sparkles,
   Play,
   Video,
 } from 'lucide-react';
@@ -100,7 +99,7 @@ function TypingPrompt() {
   }, [displayText, isDeleting, phraseIndex]);
 
   return (
-    <div className="flex-1 text-left py-2.5 sm:py-0 min-h-[26px] flex items-center text-[14px] sm:text-[15px] text-zinc-700 font-medium truncate">
+    <div className="flex-1 text-left py-2.5 sm:py-0 min-h-[26px] flex items-center text-[14px] sm:text-[15px] text-zinc-700 font-medium truncate select-none">
       <span>{displayText}</span>
       <span className="prompt-caret inline-block w-[2px] h-4 bg-[#6419ff] ml-0.5 flex-shrink-0" aria-hidden="true" />
     </div>
@@ -134,7 +133,7 @@ export default function Home({ onNavigate }: HomeProps) {
             </h1>
 
             <p className="text-base sm:text-lg text-white/80 max-w-2xl mx-auto leading-relaxed">
-              The private browser that stays completely hidden during Zoom calls, Teams meetings, and screen recordings—plus floating Ghost Windows that stay on top without interrupting your work.
+              The private browser that stays completely hidden during Zoom calls, Teams meetings, and screen recordings, plus floating Ghost Windows that stay on top without interrupting your work.
             </p>
 
             {/* Uizard-style white rounded bar with animated text + flush glossy purple button */}
@@ -146,7 +145,6 @@ export default function Home({ onNavigate }: HomeProps) {
                   onClick={() => onNavigate('/download')}
                   className="btn-uizard-purple h-[48px] px-6 rounded-[10px] text-[15px] flex-shrink-0"
                 >
-                  <Sparkles className="w-4 h-4" />
                   <span>Download Free Trial</span>
                 </button>
               </div>
@@ -372,19 +370,19 @@ export default function Home({ onNavigate }: HomeProps) {
 
               <ul className="space-y-2.5 pt-2 text-[14px] text-white/90">
                 <li className="flex items-center gap-2.5">
-                  <Sparkles className="w-4 h-4 text-[#d8c7ff] flex-shrink-0" strokeWidth={2} />
+                  <CheckCircle2 className="w-4 h-4 text-[#d8c7ff] flex-shrink-0" strokeWidth={2} />
                   <span>Central organization and team administration</span>
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <Sparkles className="w-4 h-4 text-[#d8c7ff] flex-shrink-0" strokeWidth={2} />
+                  <CheckCircle2 className="w-4 h-4 text-[#d8c7ff] flex-shrink-0" strokeWidth={2} />
                   <span>Encrypted cross-device bookmark &amp; profile sync</span>
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <Sparkles className="w-4 h-4 text-[#d8c7ff] flex-shrink-0" strokeWidth={2} />
+                  <CheckCircle2 className="w-4 h-4 text-[#d8c7ff] flex-shrink-0" strokeWidth={2} />
                   <span>Enterprise multi-user licensing</span>
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <Sparkles className="w-4 h-4 text-[#d8c7ff] flex-shrink-0" strokeWidth={2} />
+                  <CheckCircle2 className="w-4 h-4 text-[#d8c7ff] flex-shrink-0" strokeWidth={2} />
                   <span>Priority customer support</span>
                 </li>
               </ul>

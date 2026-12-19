@@ -71,16 +71,26 @@ export default function ReleaseNotes() {
                     }`}
                   >
                     <article
-                      className={`${isLatest ? 'uizard-card-purple' : 'uizard-card-dark'} p-6 sm:p-7 space-y-4`}
+                      className={`${
+                        isLatest
+                          ? 'uizard-card-purple'
+                          : 'rounded-[1.25rem] border border-white/[0.08] bg-white/[0.03] opacity-75'
+                      } p-6 sm:p-7 space-y-4`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5">
                           <span className="text-lg font-bold text-white font-mono tabular-nums tracking-tight">
                             {item.version}
                           </span>
-                          {isLatest && (
-                            <span className="text-[10px] font-bold uppercase tracking-wide text-white bg-white/15 border border-white/25 px-2 py-0.5 rounded-full">
-                              Latest
+                          {item.tag && (
+                            <span
+                              className={`text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full border ${
+                                isLatest
+                                  ? 'text-white bg-white/15 border-white/25'
+                                  : 'text-white/65 bg-white/[0.06] border-white/[0.12]'
+                              }`}
+                            >
+                              {item.tag}
                             </span>
                           )}
                         </div>

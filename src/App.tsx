@@ -33,7 +33,22 @@ function normalizePath(path: string): string {
   return VALID_PATHS.includes(path) ? path : '/';
 }
 
+export type ThemeMode = 'dark' | 'light';
+const THEME_STORAGE_KEY = 'invisurf-theme';
+
+function getInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'dark';
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // Ignore storage access errors
+  }
+  return 'dark';
+}
+
 export default function App({ initialPath }: AppProps = {}) {
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [currentPath, setCurrentPath] = useState<string>(() => {
     if (initialPath) return normalizePath(initialPath);
     if (typeof window !== 'undefined' && window.location.pathname) {
@@ -41,6 +56,22 @@ export default function App({ initialPath }: AppProps = {}) {
     }
     return '/';
   });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.remove('light', 'dark');
+    root.classList.add(theme);
+    root.style.colorScheme = theme;
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [theme]);
+
+  const handleToggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
 
   useEffect(() => {
     const cleanup = initAnalytics();
@@ -119,7 +150,12 @@ export default function App({ initialPath }: AppProps = {}) {
   return (
     <MotionConfig reducedMotion="user">
       <div className="bg-black min-h-screen text-[#f5f5f5] flex flex-col justify-between font-sans relative overflow-x-clip">
-        <Navigation currentPath={currentPath} onNavigate={handleNavigate} />
+        <Navigation
+          currentPath={currentPath}
+          onNavigate={handleNavigate}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+        />
 
         <main className="flex-grow relative z-10 pt-[72px]">
           <AnimatePresence mode="wait" initial={false}>

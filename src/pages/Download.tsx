@@ -7,12 +7,12 @@ import {
   Monitor,
   Bell,
   CheckCircle2,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import SEO from '../seo';
 import { trackEvent } from '../analytics';
+import { submitNotifySubscription } from '../lib/notifyClient';
 
 const WINDOWS_INSTALLER_URL =
   'https://github.com/contact2mayurkukadiya/invisurf.com/releases/download/w_v1.0.0/W_InviSurf_1.0.0.exe';
@@ -100,41 +100,11 @@ export default function Download() {
     setDownloadStarted(WINDOWS_INSTALLER_FILENAME);
   };
 
-  const submitNotification = async (
+  const submitNotification = (
     email: string,
     topic: 'mac_launch' | 'full_version'
   ): Promise<{ ok: boolean; message: string }> => {
-    try {
-      const response = await fetch('/api/notify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), topic, source: '/download' }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (response.ok && data.success) {
-        trackEvent('notify_submit', {
-          topic,
-          status: data.alreadySubscribed ? 'already_subscribed' : 'success',
-          page_path: '/download',
-        });
-        return {
-          ok: true,
-          message:
-            data.message ||
-            'You are on the list! We will notify you as soon as there is an update.',
-        };
-      }
-      trackEvent('notify_submit', { topic, status: 'error', page_path: '/download' });
-      return {
-        ok: false,
-        message: data.message || 'Could not save your email. Please try again.',
-      };
-    } catch {
-      return {
-        ok: false,
-        message: 'Network error. Please check your connection and try again.',
-      };
-    }
+    return submitNotifySubscription(email, topic, '/download');
   };
 
   const handleNotifySubmit = async (e: React.FormEvent) => {
@@ -268,7 +238,7 @@ export default function Download() {
                 <span>
                   {selectedOS === 'mac'
                     ? 'macOS build coming soon'
-                    : 'Zero telemetry · 14-day free evaluation'}
+                    : 'Zero telemetry'}
                 </span>
               </span>
             </div>
@@ -330,7 +300,7 @@ export default function Download() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#61b1ff] flex-shrink-0" />
-                  <span>14-day full feature evaluation</span>
+                  <span>Full feature evaluation</span>
                 </li>
               </ul>
             </div>
@@ -338,16 +308,13 @@ export default function Download() {
             <div className="bg-black/45 border border-[#a881fe]/35 p-5 rounded-xl space-y-3">
               <span className="font-bold text-[#e2d4ff] block">Full Version (Coming soon)</span>
               <ul className="space-y-2 text-white/90">
-                <li className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#c7afff] flex-shrink-0" />
+                <li>
                   <span>Central fleet deployment &amp; MDM config</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#c7afff] flex-shrink-0" />
+                <li>
                   <span>Multi-device team licenses &amp; SSO</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#c7afff] flex-shrink-0" />
+                <li>
                   <span>Compliance audit logging &amp; priority support</span>
                 </li>
               </ul>

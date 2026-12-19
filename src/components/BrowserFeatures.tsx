@@ -15,7 +15,6 @@ import {
   ArrowRight,
   Monitor,
   Laptop,
-  Sparkles,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { trackEvent } from '../analytics';
@@ -225,11 +224,6 @@ export default function BrowserFeatures({ onNavigate, showHeaderCta = true }: Br
     <section className="w-full py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative bg-black" id="features">
       {/* Centered Uizard Section Header */}
       <div className="text-center max-w-3xl mx-auto space-y-5 mb-12">
-        <div className="uizard-eyebrow-pill mx-auto">
-          <Sparkles className="w-3.5 h-3.5 text-[#a881fe]" />
-          <span>Built for private presentations</span>
-        </div>
-
         <h2 className="text-3xl sm:text-[2.65rem] font-bold tracking-[-0.03em] leading-[1.15] uizard-purple-heading">
           Everything you need in a modern browser
         </h2>
@@ -237,19 +231,6 @@ export default function BrowserFeatures({ onNavigate, showHeaderCta = true }: Br
         <p className="text-white/65 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
           Invisible windows and focus-free Ghost Windows paired with the speed and everyday conveniences you already know.
         </p>
-
-        {showHeaderCta && onNavigate && (
-          <div className="pt-1">
-            <button
-              type="button"
-              onClick={() => onNavigate('/download')}
-              className="btn-uizard-purple h-[46px] px-6 rounded-[10px] text-[15px]"
-            >
-              <span>Download Free Trial</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Category Filter Tabs */}

@@ -5,6 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
     <link rel="icon" type="image/svg+xml" href="/purple-light.svg" />
     <meta name="theme-color" content="#000000" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('invisurf-theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          var root = document.documentElement;
+          root.classList.remove('light', 'dark');
+          root.classList.add(theme);
+          root.style.colorScheme = theme;
+        } catch (e) {}
+      })();
+    </script>
     <!-- Google Tag Manager / Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NZX3G886"></script>
     <script>

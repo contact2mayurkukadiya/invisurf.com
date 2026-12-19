@@ -345,3 +345,224 @@
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
 }
+
+/* ================================================================
+   Light Mode Theme (applied via html.light)
+   ================================================================ */
+
+html.light {
+  color-scheme: light;
+  background-color: #f8f9fc;
+}
+
+html.light body {
+  background-color: #f8f9fc;
+  color: #0f172a;
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+html.light ::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.2);
+  border: 2px solid #f1f5f9;
+}
+
+html.light ::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 23, 42, 0.35);
+}
+
+html.light .uizard-hero-bg {
+  background:
+    radial-gradient(62% 55% at 50% 0%, rgba(100, 25, 255, 0.14) 0%, rgba(168, 129, 254, 0.08) 45%, transparent 80%),
+    linear-gradient(180deg, #f3efff 0%, #f8f9fc 62%, #ffffff 100%);
+}
+
+html.light .uizard-page-hero-bg {
+  background:
+    radial-gradient(55% 80% at 50% 0%, rgba(100, 25, 255, 0.12) 0%, rgba(168, 129, 254, 0.06) 45%, rgba(248, 249, 252, 0) 85%),
+    #f8f9fc;
+}
+
+html.light .uizard-hero-heading {
+  background: linear-gradient(180deg, #0f172a 20%, #334155 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html.light .uizard-purple-heading {
+  background: linear-gradient(90deg, #0f172a 0%, #5b21b6 45%, #6419ff 78%, #7c3aed 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html.light .uizard-card-dark,
+html.light .uizard-card-purple {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+}
+
+html.light .uizard-card-dark::before,
+html.light .uizard-card-purple::before {
+  background: radial-gradient(
+    420px circle at var(--mouse-x) var(--mouse-y),
+    rgba(100, 25, 255, 0.09) 0%,
+    rgba(168, 129, 254, 0.05) 36%,
+    transparent 70%
+  );
+}
+
+html.light .uizard-card-dark:hover,
+html.light .uizard-card-purple:hover {
+  border-color: rgba(100, 25, 255, 0.28);
+  box-shadow: 0 14px 36px rgba(100, 25, 255, 0.1);
+}
+
+html.light .uizard-video-frame {
+  background: rgba(100, 25, 255, 0.05);
+  border-color: rgba(100, 25, 255, 0.2);
+  box-shadow:
+    0 20px 56px rgba(100, 25, 255, 0.1),
+    0 1px 1px 0 rgba(255, 255, 255, 0.8) inset;
+}
+
+html.light .uizard-eyebrow-pill {
+  background: rgba(100, 25, 255, 0.08);
+  border-color: rgba(100, 25, 255, 0.24);
+  color: #4c1d95;
+  box-shadow: 0 0 16px rgba(100, 25, 255, 0.08);
+}
+
+/* Light mode surface mappings */
+html.light .bg-black {
+  background-color: #f8f9fc;
+}
+
+html.light .bg-\[\#070709\],
+html.light .bg-\[\#0a0a0d\],
+html.light .bg-\[\#0b0b0f\],
+html.light .bg-\[\#0e0e11\],
+html.light .bg-\[\#07030f\] {
+  background-color: #ffffff;
+}
+
+html.light .bg-black\/45,
+html.light .bg-black\/50,
+html.light .bg-black\/60,
+html.light .bg-black\/70 {
+  background-color: rgba(241, 245, 249, 0.88);
+}
+
+html.light .bg-black\/80 {
+  background-color: rgba(15, 23, 42, 0.45);
+}
+
+html.light .bg-white\/\[0\.03\],
+html.light .bg-white\/\[0\.04\],
+html.light .bg-white\/\[0\.05\],
+html.light .bg-white\/\[0\.06\],
+html.light .bg-white\/\[0\.08\],
+html.light .bg-white\/10 {
+  background-color: rgba(15, 23, 42, 0.05);
+}
+
+html.light .hover\:bg-white\/\[0\.05\]:hover,
+html.light .hover\:bg-white\/\[0\.06\]:hover,
+html.light .hover\:bg-white\/\[0\.08\]:hover,
+html.light .hover\:bg-white\/\[0\.1\]:hover,
+html.light .hover\:bg-white\/\[0\.12\]:hover {
+  background-color: rgba(15, 23, 42, 0.09);
+}
+
+/* Light mode text mappings */
+html.light .text-white,
+html.light .text-\[\#f5f5f5\] {
+  color: #0f172a;
+}
+
+html.light .text-white\/95,
+html.light .text-white\/90 {
+  color: #1e293b;
+}
+
+html.light .text-white\/85,
+html.light .text-white\/80 {
+  color: #334155;
+}
+
+html.light .text-white\/75,
+html.light .text-white\/70 {
+  color: #475569;
+}
+
+html.light .text-white\/65,
+html.light .text-white\/60,
+html.light .text-white\/55 {
+  color: #475569;
+}
+
+html.light .text-white\/50,
+html.light .text-white\/45,
+html.light .text-white\/40,
+html.light .text-white\/35,
+html.light .text-white\/30 {
+  color: #64748b;
+}
+
+html.light .hover\:text-white:hover {
+  color: #0f172a;
+}
+
+html.light .placeholder\:text-white\/35::placeholder,
+html.light .placeholder\:text-white\/40::placeholder {
+  color: rgba(15, 23, 42, 0.42);
+}
+
+html.light .text-\[\#a881fe\],
+html.light .text-\[\#c7afff\],
+html.light .text-\[\#d8c7ff\],
+html.light .text-\[\#e2d4ff\] {
+  color: #6419ff;
+}
+
+html.light .text-\[\#61b1ff\] {
+  color: #0284c7;
+}
+
+/* Keep white text on solid accent buttons, badges, and active tabs */
+html.light .btn-uizard-blue,
+html.light .btn-uizard-purple,
+html.light .btn-uizard-blue *,
+html.light .btn-uizard-purple *,
+html.light .bg-\[\#6419ff\],
+html.light .bg-\[\#6419ff\] *,
+html.light .bg-\[\#1e90ff\],
+html.light .bg-\[\#1e90ff\] *,
+html.light [role="tab"][aria-selected="true"],
+html.light [role="tab"][aria-selected="true"]:hover,
+html.light button:has(> .bg-\[\#6419ff\]\/80),
+html.light button:has(> .bg-\[\#6419ff\]\/80):hover,
+html.light button:has(> .bg-\[\#6419ff\]\/80) * {
+  color: #ffffff;
+}
+
+/* Light mode borders */
+html.light .border-white\/\[0\.08\],
+html.light .border-white\/\[0\.1\],
+html.light .border-white\/\[0\.11\],
+html.light .border-white\/\[0\.12\],
+html.light .border-white\/\[0\.14\],
+html.light .border-white\/15,
+html.light .border-white\/20,
+html.light .border-white\/25,
+html.light .border-white\/30 {
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+html.light .hover\:border-white\/\[0\.24\]:hover {
+  border-color: rgba(15, 23, 42, 0.24);
+}

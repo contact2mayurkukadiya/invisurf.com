@@ -54,7 +54,7 @@ export default function PrivacyPolicy() {
           <div className="space-y-2.5">
             <h2 className="text-white font-bold text-lg">Local Storage on Your Device</h2>
             <p className="text-white/65">
-              All browsing data—including bookmarks, history, saved passwords, and cookies—remains stored locally on your personal device. You can clear history or cookies at any time from browser settings.
+              All browsing data, including bookmarks, history, saved passwords, and cookies, remains stored locally on your personal device. You can clear history or cookies at any time from browser settings.
             </p>
           </div>
 

@@ -41,7 +41,7 @@ export default function About() {
               Standard private windows only delete your history after you close them. They do nothing while your screen is actively broadcast during meetings or recorded for a tutorial.
             </p>
             <p>
-              That is why we created InviSurf. It stays invisible to screen sharing and recording software—letting you keep reading personal tabs, checking research, or keeping reference notes open while others only see what you intended to share.
+              That is why we created InviSurf. It stays invisible to screen sharing and recording software, letting you keep reading personal tabs, checking research, or keeping reference notes open while others only see what you intended to share.
             </p>
           </div>
 

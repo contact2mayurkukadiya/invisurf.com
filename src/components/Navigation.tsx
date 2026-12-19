@@ -1,11 +1,14 @@
 import React, { useState, useRef } from 'react';
-import { Menu, X, ChevronDown, Sparkles } from 'lucide-react';
+import { Menu, X, ChevronDown, Sun, Moon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import Logo from './Logo';
+import type { ThemeMode } from '../App';
 
 interface NavigationProps {
   currentPath: string;
   onNavigate: (path: string) => void;
+  theme?: ThemeMode;
+  onToggleTheme?: () => void;
 }
 
 interface DropdownItem {
@@ -89,7 +92,12 @@ const LEFT_MENUS: NavMenu[] = [
   },
 ];
 
-export default function Navigation({ currentPath, onNavigate }: NavigationProps) {
+export default function Navigation({
+  currentPath,
+  onNavigate,
+  theme = 'dark',
+  onToggleTheme,
+}: NavigationProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const closeTimerRef = useRef<number | null>(null);
@@ -132,8 +140,14 @@ export default function Navigation({ currentPath, onNavigate }: NavigationProps)
             id="brand_logo"
             aria-label="InviSurf Home"
           >
-            <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center p-1 shadow-sm transition-transform duration-200 group-hover:scale-105">
-              <Logo size={22} />
+            <div
+              className={`w-9 h-9 rounded-lg flex items-center justify-center p-1 shadow-sm transition-transform duration-200 group-hover:scale-105 ${
+                theme === 'light'
+                  ? 'bg-white border border-black/10'
+                  : 'bg-black border border-white/[0.14]'
+              }`}
+            >
+              <Logo size={26} theme={theme} />
             </div>
             <span className="font-display text-white font-semibold text-xl tracking-[-0.02em] leading-none">
               InviSurf
@@ -166,7 +180,6 @@ export default function Navigation({ currentPath, onNavigate }: NavigationProps)
                         : 'text-white/90 hover:text-white'
                     }`}
                   >
-                    {menu.accent && <Sparkles className="w-4 h-4 text-[#a881fe]" strokeWidth={2} />}
                     <span>{menu.label}</span>
                     {hasItems && (
                       <ChevronDown
@@ -186,7 +199,7 @@ export default function Navigation({ currentPath, onNavigate }: NavigationProps)
                         transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                         className="absolute left-0 top-full pt-2 w-[290px] z-50"
                       >
-                        <div className="bg-[#0e0e11] border border-white/[0.11] rounded-xl p-2 shadow-2xl shadow-black/80">
+                        <div className="bg-[#0e0e11] border border-white/[0.11] rounded-xl p-2 shadow-[0_12px_32px_rgba(15,23,42,0.14)]">
                           {menu.items!.map((item) => (
                             <a
                               key={item.title}
@@ -212,7 +225,7 @@ export default function Navigation({ currentPath, onNavigate }: NavigationProps)
           </nav>
         </div>
 
-        {/* Right: Secondary Links + Glossy Blue CTA */}
+        {/* Right: Secondary Links + Theme Toggle */}
         <div className="hidden lg:flex items-center gap-5">
           <a
             href="/about"
@@ -228,23 +241,27 @@ export default function Navigation({ currentPath, onNavigate }: NavigationProps)
           >
             Contact
           </a>
-          <a
-            href="/download"
-            onClick={(e) => handleAnchorClick(e, '/download')}
-            className="btn-uizard-blue h-[38px] px-4 rounded-[8px] text-[15px]"
-          >
-            Download Free Trial
-          </a>
-        </div>
-
-        {/* Mobile Hamburger */}
-        <div className="flex lg:hidden items-center gap-2.5">
           <button
             type="button"
-            onClick={() => handleLinkClick('/download')}
-            className="btn-uizard-blue h-[34px] px-3 rounded-[8px] text-[13px]"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="w-9 h-9 rounded-lg border border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.1] text-white/85 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
           >
-            Free Trial
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+        </div>
+
+        {/* Mobile Theme Toggle + Hamburger */}
+        <div className="flex lg:hidden items-center gap-2">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="p-2 rounded-lg border border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.1] text-white/85 hover:text-white transition-colors cursor-pointer"
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
           <button
             type="button"

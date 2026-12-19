@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Send, CheckCircle, Mail } from 'lucide-react';
-import Logo from './Logo';
-import { trackEvent } from '../analytics';
+import { submitNotifySubscription } from '../lib/notifyClient';
 
 interface FooterProps {
   onNavigate: (path: string) => void;
@@ -21,34 +20,15 @@ export default function Footer({ onNavigate }: FooterProps) {
     setSubscribeError(null);
     setSubscribedMessage(null);
 
-    try {
-      const response = await fetch('/api/notify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: newsEmail.trim(),
-          topic: 'release_alerts',
-          source: typeof window !== 'undefined' ? window.location.pathname : '/',
-        }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (response.ok && data.success) {
-        trackEvent('notify_submit', {
-          topic: 'release_alerts',
-          status: data.alreadySubscribed ? 'already_subscribed' : 'success',
-          page_path: typeof window !== 'undefined' ? window.location.pathname : '/',
-        });
-        setSubscribedMessage(data.alreadySubscribed ? 'Already subscribed.' : 'Subscribed!');
-        setNewsEmail('');
-      } else {
-        trackEvent('notify_submit', { topic: 'release_alerts', status: 'error' });
-        setSubscribeError(data.message || 'Could not subscribe. Please try again.');
-      }
-    } catch {
-      setSubscribeError('Network error. Please try again.');
-    } finally {
-      setIsSubmitting(false);
+    const source = typeof window !== 'undefined' ? window.location.pathname : '/';
+    const result = await submitNotifySubscription(newsEmail, 'release_alerts', source);
+    if (result.ok) {
+      setSubscribedMessage(result.alreadySubscribed ? 'Already subscribed.' : 'Subscribed!');
+      setNewsEmail('');
+    } else {
+      setSubscribeError(result.message);
     }
+    setIsSubmitting(false);
   };
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
@@ -58,39 +38,10 @@ export default function Footer({ onNavigate }: FooterProps) {
   };
 
   return (
-    <footer className="bg-black border-t border-white/[0.1] text-[#f5f5f5] pt-14 pb-10 px-4 sm:px-6 lg:px-8">
+    <footer className="bg-black border-t border-white/[0.1] text-[#f5f5f5] pt-12 pb-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
-        {/* Top Row: Brand Lockup + Glossy Blue CTA */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pb-10 border-b border-white/[0.1]">
-          <div className="space-y-2.5">
-            <a
-              href="/"
-              onClick={(e) => handleLinkClick(e, '/')}
-              className="flex items-center gap-2.5 cursor-pointer p-0 group w-fit"
-            >
-              <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center p-1 transition-transform duration-200 group-hover:scale-105">
-                <Logo size={22} />
-              </div>
-              <span className="font-display text-white font-semibold text-xl tracking-[-0.02em]">
-                InviSurf
-              </span>
-            </a>
-            <p className="text-[14px] text-white/60 max-w-sm">
-              Browse invisibly during meetings and screen recordings with peace of mind.
-            </p>
-          </div>
-
-          <a
-            href="/download"
-            onClick={(e) => handleLinkClick(e, '/download')}
-            className="btn-uizard-blue h-[42px] px-5 rounded-[8px] text-[15px]"
-          >
-            Download Free Trial
-          </a>
-        </div>
-
         {/* Main Multi-Column Links (real crawlable anchor tags for SEO) */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 lg:gap-10 py-12">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 lg:gap-10 pb-12">
           <div>
             <h4 className="text-white font-bold text-[14px] mb-4">InviSurf</h4>
             <ul className="space-y-2.5 text-[14px] text-white/60">
