@@ -4,8 +4,6 @@ import {
   ArrowRight,
   Plus,
   Minus,
-  Play,
-  Video,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import SEO from '../seo';
@@ -290,52 +288,14 @@ export default function Home({ onNavigate }: HomeProps) {
               className="relative z-10"
             >
               <div className="uizard-video-frame">
-              {/*
-                VIDEO SLOT:
-                When your demo video is ready, replace the placeholder div below with:
+              <div className="relative aspect-video w-full rounded-[16px] bg-[#07030f] border border-white/[0.08] overflow-hidden">
                 <video
-                  src="/demo.mp4"
-                  poster="/demo-poster.jpg"
-                  controls
+                  src="/invisurf-logo-animation.mp4"
+                  autoPlay
+                  muted
                   playsInline
-                  className="w-full h-full object-cover rounded-[16px]"
+                  className="w-full h-full object-cover"
                 />
-              */}
-              <div className="relative aspect-video w-full rounded-[16px] bg-[#07030f] border border-white/[0.08] overflow-hidden flex flex-col items-center justify-center gap-5 p-6">
-                {/* Soft inner horizon glow */}
-                <div
-                  className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(100,25,255,0.22),transparent_62%)] pointer-events-none"
-                  aria-hidden="true"
-                />
-
-                {/* Minimal top browser bar chrome preview */}
-                <div className="absolute top-0 inset-x-0 h-10 bg-black/50 border-b border-white/[0.07] px-4 flex items-center justify-between">
-                  <div className="flex items-center gap-1.5" aria-hidden="true">
-                    <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-                  </div>
-                  <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-mono text-white/40">
-                    <Video className="w-3 h-3 text-[#a881fe]" />
-                    <span>InviSurf - Invisible Surface · 16:9</span>
-                  </div>
-                  <div className="w-10" aria-hidden="true" />
-                </div>
-
-                {/* Centered Play Button Placeholder */}
-                <div className="relative z-10 flex flex-col items-center gap-4 pt-6">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#6419ff]/25 border border-[#a881fe]/50 flex items-center justify-center shadow-[0_0_40px_rgba(100,25,255,0.45)]">
-                    <Play className="w-7 h-7 sm:w-8 sm:h-8 text-white fill-white/90 ml-1" />
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-base sm:text-lg font-bold text-white tracking-[-0.01em]">
-                      Product demo video coming soon
-                    </p>
-                    <p className="text-[13px] sm:text-sm text-white/55 max-w-md mx-auto">
-                      This space is reserved for your screen-sharing invisibility &amp; Ghost Window walkthrough.
-                    </p>
-                  </div>
-                </div>
               </div>
             </div>
             </motion.div>

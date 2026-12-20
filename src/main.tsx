@@ -20,3 +20,16 @@ if (rootElement.hasChildNodes()) {
   );
 }
 
+const hideAppLoader = () => {
+  const loader = document.getElementById('app-loader');
+  if (!loader || loader.classList.contains('is-hidden')) return;
+  loader.classList.add('is-hidden');
+  window.setTimeout(() => loader.remove(), 320);
+};
+
+// Dismiss once styles have painted after React mounts/hydrates
+requestAnimationFrame(() => {
+  requestAnimationFrame(hideAppLoader);
+});
+window.addEventListener('load', hideAppLoader, { once: true });
+
