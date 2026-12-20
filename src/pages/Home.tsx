@@ -1,11 +1,9 @@
 import { useState, useEffect } from 'react';
 import {
-  EyeOff,
   CheckCircle2,
   ArrowRight,
   Plus,
   Minus,
-  Layers,
   Play,
   Video,
 } from 'lucide-react';
@@ -374,64 +372,6 @@ export default function Home({ onNavigate }: HomeProps) {
 
       {/* ASYMMETRIC BENTO FEATURE GRID */}
       <BrowserFeatures onNavigate={onNavigate} showHeaderCta />
-
-      {/* TWO FLAGSHIP CAPABILITIES */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 border-t border-white/[0.08] max-w-7xl mx-auto">
-        <div className="text-center space-y-3 mb-12 max-w-2xl mx-auto">
-          <h2 className="text-3xl sm:text-[2.5rem] font-bold tracking-[-0.03em] text-white leading-[1.15]">
-            Built for confident, frictionless work
-          </h2>
-          <p className="text-white/60 text-sm sm:text-base">
-            Present to clients or multitask across documents without worrying about what appears on screen.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="uizard-card-purple p-8 space-y-4">
-            <div className="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-white">
-              <EyeOff className="w-5 h-5" strokeWidth={1.85} />
-            </div>
-            <h3 className="text-white font-bold text-2xl tracking-[-0.02em]">
-              Invisible to Other Apps
-            </h3>
-            <p className="text-[15px] text-white/75 leading-relaxed">
-              When presenting your screen in Zoom, Teams, Google Meet, or recording with screen capture software, InviSurf stays completely hidden from view. Attendees only see what you intended to share.
-            </p>
-            <ul className="pt-2 text-[14px] text-white/85 space-y-2">
-              <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#61b1ff] flex-shrink-0" strokeWidth={2} />
-                <span>Zero accidental leaks of open tabs, chats, or passwords</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#61b1ff] flex-shrink-0" strokeWidth={2} />
-                <span>Works smoothly during full-screen or window sharing</span>
-              </li>
-            </ul>
-          </div>
-
-          <div className="uizard-card-dark p-8 space-y-4">
-            <div className="w-11 h-11 rounded-xl bg-[#6419ff]/15 border-[#a881fe]/30 border flex items-center justify-center text-[#c7afff]">
-              <Layers className="w-5 h-5" strokeWidth={1.85} />
-            </div>
-            <h3 className="text-white font-bold text-2xl tracking-[-0.02em]">
-              Ghost Windows (Always on Top)
-            </h3>
-            <p className="text-[15px] text-white/70 leading-relaxed">
-              Ghost windows stay on top of other applications without stealing your cursor or typing focus. Reference research, scripts, or instructions while actively working in Word, spreadsheets, or email.
-            </p>
-            <ul className="pt-2 text-[14px] text-white/80 space-y-2">
-              <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#61b1ff] flex-shrink-0" strokeWidth={2} />
-                <span>Never click back and forth between overlapping windows</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#61b1ff] flex-shrink-0" strokeWidth={2} />
-                <span>Keep reference notes pinned directly on your display</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
 
       {/* TRIAL VS FULL VERSION */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 border-t border-white/[0.08] max-w-5xl mx-auto">

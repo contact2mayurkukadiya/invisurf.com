@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
+import type React from 'react';
 import {
   EyeOff,
   Layers,
@@ -15,6 +16,7 @@ import {
   ArrowRight,
   Monitor,
   Laptop,
+  MoveHorizontal,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { trackEvent } from '../analytics';
@@ -41,6 +43,23 @@ interface BentoFeature {
   spanClass: string;
   noteTitle: string;
   noteBody: string;
+  previewImage?: {
+    light: string;
+    dark: string;
+    alt: string;
+    layout?: 'edge-bleed' | 'full-fade-top' | 'right-fade-left' | 'bottom-blue-fade';
+    showHeaderInline?: boolean;
+    darkHeightClass?: string;
+    lightHeightClass?: string;
+  };
+  compareImages?: {
+    left: string;
+    leftLabel: string;
+    leftAlt: string;
+    right: string;
+    rightLabel: string;
+    rightAlt: string;
+  };
 }
 
 const BENTO_FEATURES: BentoFeature[] = [
@@ -62,10 +81,18 @@ const BENTO_FEATURES: BentoFeature[] = [
     spanClass: 'lg:col-span-7',
     noteTitle: 'Screen Sharing Protection',
     noteBody: 'When sharing your screen in meetings, InviSurf simply does not appear in the video feed.',
+    compareImages: {
+      left: '/Images/invisurf.png',
+      leftLabel: 'You see · InviSurf',
+      leftAlt: 'InviSurf browser visible on your screen',
+      right: '/Images/chrome.png',
+      rightLabel: 'Others see · Meet',
+      rightAlt: 'Google Meet screen share showing only Chrome without InviSurf',
+    },
   },
   {
     id: 'ghost',
-    title: 'Ghost Windows (Always on Top)',
+    title: 'Ghost Windows',
     tagline: 'Stays on top without interrupting typing',
     description:
       'Float research, meeting notes, or reference sheets over your work without stealing mouse or keyboard focus from Word, Excel, or PowerPoint.',
@@ -81,6 +108,11 @@ const BENTO_FEATURES: BentoFeature[] = [
     spanClass: 'lg:col-span-5',
     noteTitle: 'Float & Reference',
     noteBody: 'Keep notes in view while actively working in your main app.',
+    previewImage: {
+      light: '/Images/Ghost window.png',
+      dark: '/Images/Ghost window dark.png',
+      alt: 'InviSurf Ghost Window staying always on top without interrupting typing',
+    },
   },
   {
     id: 'history',
@@ -100,6 +132,13 @@ const BENTO_FEATURES: BentoFeature[] = [
     spanClass: 'lg:col-span-5',
     noteTitle: 'Instant Search',
     noteBody: 'Jump back to any webpage from days or months ago.',
+    previewImage: {
+      light: '/Images/history-light.png',
+      dark: '/Images/history-dark.png',
+      alt: 'InviSurf Infinite History timeline with instant search',
+      layout: 'full-fade-top',
+      lightHeightClass: 'h-[95.7%]',
+    },
   },
   {
     id: 'cookies',
@@ -119,6 +158,15 @@ const BENTO_FEATURES: BentoFeature[] = [
     spanClass: 'lg:col-span-7',
     noteTitle: 'Control Your Footprint',
     noteBody: 'Clear cookies and tracking files anytime with one click.',
+    previewImage: {
+      light: '/Images/cookie-light.png',
+      dark: '/Images/cookie-dark.png',
+      alt: 'InviSurf simple cookie management and tracker control',
+      layout: 'full-fade-top',
+      showHeaderInline: true,
+      darkHeightClass: 'h-[130%]',
+      lightHeightClass: 'h-[130%]',
+    },
   },
   {
     id: 'incognito',
@@ -141,8 +189,8 @@ const BENTO_FEATURES: BentoFeature[] = [
   },
   {
     id: 'themes',
-    title: 'Multi-Theme Settings',
-    tagline: 'Personalize your browser appearance',
+    title: 'Theme Settings',
+    tagline: 'Personalize your browser',
     description:
       'Switch between dark mode, crisp light mode, and custom accent themes to reduce eye fatigue during late nights and match your desktop setup.',
     highlights: [
@@ -157,6 +205,12 @@ const BENTO_FEATURES: BentoFeature[] = [
     spanClass: 'lg:col-span-6',
     noteTitle: 'Built for Comfort',
     noteBody: 'Tailor tab headers, borders, and reading contrast.',
+    previewImage: {
+      light: '/Images/theme-light.png',
+      dark: '/Images/theme-dark.png',
+      alt: 'InviSurf multi-theme customization panel with light, dark, and accent presets',
+      layout: 'right-fade-left',
+    },
   },
   {
     id: 'multisearch',
@@ -176,6 +230,12 @@ const BENTO_FEATURES: BentoFeature[] = [
     spanClass: 'lg:col-span-6',
     noteTitle: 'Search Your Way',
     noteBody: 'Pick the search engine that respects your preferences.',
+    previewImage: {
+      light: '/Images/search-engine-light.png',
+      dark: '/Images/search-engine-dark.png',
+      alt: 'InviSurf multi-search engine settings showing Google, Bing, Brave Search, and DuckDuckGo',
+      layout: 'bottom-blue-fade',
+    },
   },
   {
     id: 'lens',
@@ -195,6 +255,12 @@ const BENTO_FEATURES: BentoFeature[] = [
     spanClass: 'lg:col-span-6',
     noteTitle: 'Visual Discovery',
     noteBody: 'Explore what you see without typing long queries.',
+    previewImage: {
+      light: '/Images/lense-light.png',
+      dark: '/Images/Lense-dark.png',
+      alt: 'InviSurf Visual Lens Search directly on any webpage image',
+      layout: 'bottom-blue-fade',
+    },
   },
 ];
 
@@ -206,6 +272,173 @@ const STANDARD_ESSENTIALS = [
   { name: 'Zoom & Font Scaling', desc: 'Make web text as large or comfortable as you need', icon: Monitor },
   { name: 'Keyboard Shortcuts', desc: 'Standard familiar hotkeys for rapid browsing', icon: Laptop },
 ];
+
+function InvisibleCompareSlider({
+  left,
+  leftLabel,
+  leftAlt,
+  right,
+  rightLabel,
+  rightAlt,
+}: NonNullable<BentoFeature['compareImages']>) {
+  const [position, setPosition] = useState(50);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isDraggingRef = useRef(false);
+
+  const updateFromClientX = (clientX: number) => {
+    const el = containerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const next = ((clientX - rect.left) / rect.width) * 100;
+    setPosition(Math.max(10, Math.min(90, next)));
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    isDraggingRef.current = true;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    updateFromClientX(e.clientX);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingRef.current) return;
+    updateFromClientX(e.clientX);
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    isDraggingRef.current = false;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setPosition((p) => Math.max(10, p - 5));
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setPosition((p) => Math.min(90, p + 5));
+    }
+  };
+
+  const feather = 1.6;
+  const start = Math.max(0, position - feather);
+  const end = Math.min(100, position + feather);
+  const leftMask = `linear-gradient(to right, #000 0%, #000 ${start}%, transparent ${end}%, transparent 100%)`;
+
+  return (
+    <div
+      ref={containerRef}
+      role="slider"
+      tabIndex={0}
+      aria-label="Compare what you see with InviSurf versus what others see on screen share"
+      aria-valuemin={10}
+      aria-valuemax={90}
+      aria-valuenow={Math.round(position)}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      onKeyDown={handleKeyDown}
+      className="relative flex-1 min-h-[260px] sm:min-h-[300px] w-full overflow-hidden rounded-tl-2xl border-t border-l border-white/[0.12] bg-black/50 shadow-[0_12px_32px_rgba(15,23,42,0.14)] select-none touch-none cursor-ew-resize group focus-visible:outline-2 focus-visible:outline-[#a881fe]"
+    >
+      {/* Base right image: what others see (1.5x scale, top-left pinned, bleeding off right & bottom) */}
+      <img
+        src={right}
+        alt={rightAlt}
+        draggable={false}
+        loading="lazy"
+        className="absolute top-0 left-0 w-[150%] max-w-none h-auto block pointer-events-none"
+      />
+
+      {/* Overlapping left image wrapped in a 100%-wide layer so the mask aligns exactly to the border */}
+      <div
+        aria-hidden="true"
+        style={{
+          WebkitMaskImage: leftMask,
+          maskImage: leftMask,
+        }}
+        className="absolute inset-0 pointer-events-none overflow-hidden"
+      >
+        <img
+          src={left}
+          alt={leftAlt}
+          draggable={false}
+          loading="lazy"
+          className="absolute top-0 left-0 w-[150%] max-w-none h-auto block pointer-events-none"
+        />
+      </div>
+
+      {/* Frosted fold depth shadow on both sides */}
+      <div
+        aria-hidden="true"
+        style={{ left: `${position}%`, transform: 'translateX(-100%)' }}
+        className="absolute inset-y-0 w-10 pointer-events-none bg-gradient-to-l from-black/45 via-black/15 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        style={{ left: `${position}%` }}
+        className="absolute inset-y-0 w-10 pointer-events-none bg-gradient-to-r from-black/45 via-black/15 to-transparent"
+      />
+
+      {/* Tight frosted blur fold seam */}
+      <div
+        aria-hidden="true"
+        style={{
+          left: `${position}%`,
+          transform: 'translateX(-50%)',
+          WebkitMaskImage:
+            'linear-gradient(to right, transparent 0%, #000 35%, #000 65%, transparent 100%)',
+          maskImage:
+            'linear-gradient(to right, transparent 0%, #000 35%, #000 65%, transparent 100%)',
+        }}
+        className="absolute inset-y-0 w-6 pointer-events-none backdrop-blur-[10px]"
+      />
+
+      {/* Crisp luminous hairline along the fold */}
+      <div
+        aria-hidden="true"
+        style={{ left: `${position}%`, transform: 'translateX(-50%)' }}
+        className="absolute inset-y-0 w-[2px] pointer-events-none bg-gradient-to-b from-white/30 via-white/90 to-white/30 shadow-[0_0_12px_rgba(168,129,254,0.65)]"
+      />
+
+      {/* Draggable central knob (kept comfortably inside the card) */}
+      <div
+        aria-hidden="true"
+        style={{ left: `${position}%`, transform: 'translate(-50%, -50%)' }}
+        className="absolute top-1/2 w-10 h-10 rounded-full bg-white text-[#18181b] border border-white/90 shadow-[0_8px_24px_rgba(0,0,0,0.45),0_0_0_4px_rgba(100,25,255,0.28)] flex items-center justify-center pointer-events-none transition-transform duration-150 group-hover:scale-105 group-active:scale-95"
+      >
+        <MoveHorizontal className="w-4 h-4" strokeWidth={2.2} />
+      </div>
+
+      {/* Vertical text labels hugging the slider's white border (no background) */}
+      <span
+        aria-hidden="true"
+        style={{
+          left: `${position}%`,
+          transform: 'translateX(calc(-100% - 4px)) rotate(180deg)',
+          writingMode: 'vertical-rl',
+          textShadow: '0 1px 6px rgba(0, 0, 0, 0.85)',
+        }}
+        className="pointer-events-none absolute top-3 text-[9.5px] font-light tracking-[0.1em] uppercase text-[#f8fafc]/90 whitespace-nowrap"
+      >
+        {leftLabel}
+      </span>
+      <span
+        aria-hidden="true"
+        style={{
+          left: `${position}%`,
+          transform: 'translateX(4px)',
+          writingMode: 'vertical-rl',
+          textShadow: '0 1px 6px rgba(0, 0, 0, 0.85)',
+        }}
+        className="pointer-events-none absolute bottom-3 text-[9.5px] font-light tracking-[0.1em] uppercase text-[#f8fafc]/90 whitespace-nowrap"
+      >
+        {rightLabel}
+      </span>
+    </div>
+  );
+}
 
 interface BrowserFeaturesProps {
   onNavigate?: (path: string) => void;
@@ -254,9 +487,8 @@ export default function BrowserFeatures({ onNavigate, showHeaderCta = true }: Br
                 });
                 setActiveTab(tab.id);
               }}
-              className={`relative px-4 py-2 rounded-lg text-[13px] font-semibold transition-colors duration-150 cursor-pointer ${
-                isActive ? 'text-white' : 'text-white/60 hover:text-white'
-              }`}
+              className={`relative px-4 py-2 rounded-lg text-[13px] font-semibold transition-colors duration-150 cursor-pointer ${isActive ? 'text-white' : 'text-white/60 hover:text-white'
+                }`}
             >
               {isActive && (
                 <motion.span
@@ -287,55 +519,310 @@ export default function BrowserFeatures({ onNavigate, showHeaderCta = true }: Br
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                className={`${cardSpan} ${
-                  isPurple ? 'uizard-card-purple' : 'uizard-card-dark'
-                } p-7 sm:p-8 flex flex-col justify-between gap-6`}
+                className={`${cardSpan} ${isPurple ? 'uizard-card-purple' : 'uizard-card-dark'
+                  } ${feat.id === 'incognito' ? 'uizard-card-gradient-purple' : ''} ${feat.previewImage?.layout === 'full-fade-top' ||
+                    feat.previewImage?.layout === 'bottom-blue-fade'
+                    ? 'pt-7 sm:pt-8 px-0 pb-0 flex flex-col justify-between gap-6'
+                    : feat.previewImage?.layout === 'right-fade-left'
+                      ? 'p-0 flex flex-col sm:flex-row items-stretch'
+                      : feat.previewImage || feat.compareImages
+                        ? 'pt-7 sm:pt-8 pl-7 sm:pl-8 pr-0 pb-0 flex flex-col justify-between gap-6'
+                        : 'p-7 sm:p-8 flex flex-col justify-between gap-6'
+                  }`}
               >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div
-                      className={`w-11 h-11 rounded-xl flex items-center justify-center border ${
-                        isPurple
-                          ? 'bg-white/10 border-white/20 text-white'
-                          : 'bg-[#6419ff]/15 border-[#a881fe]/30 text-[#c7afff]'
-                      }`}
-                    >
-                      <Icon className="w-5 h-5" strokeWidth={1.85} />
+                {feat.compareImages ? (
+                  <>
+                    <div className="space-y-2.5 pr-7 sm:pr-8">
+                      <div className="flex items-center gap-3.5">
+                        <div
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center border flex-shrink-0 ${isPurple
+                            ? 'bg-white/10 border-white/20 text-white'
+                            : 'bg-[#6419ff]/15 border-[#a881fe]/30 text-[#c7afff]'
+                            }`}
+                        >
+                          <Icon className="w-5 h-5" strokeWidth={1.85} />
+                        </div>
+                        <h3 className="text-[22px] sm:text-[24px] font-bold text-white tracking-[-0.02em] leading-[1.2]">
+                          {feat.title}
+                        </h3>
+                      </div>
+
+                      <p className="text-[14px] sm:text-[15px] text-white/70 leading-relaxed">
+                        {feat.description}
+                      </p>
                     </div>
-                  </div>
 
-                  <div className="space-y-1.5">
-                    <h3 className="text-[22px] sm:text-[24px] font-bold text-white tracking-[-0.02em] leading-[1.3]">
-                      {feat.title}
-                    </h3>
-                    <p
-                      className={`text-[13px] font-semibold ${
-                        isPurple ? 'text-white/85' : 'text-[#a881fe]'
-                      }`}
-                    >
-                      {feat.tagline}
-                    </p>
-                    <p className="text-[14px] sm:text-[15px] text-white/70 leading-relaxed pt-1">
-                      {feat.description}
-                    </p>
-                  </div>
-                </div>
+                    <InvisibleCompareSlider {...feat.compareImages} />
+                  </>
+                ) : feat.previewImage ? (
+                  feat.previewImage.layout === 'right-fade-left' ? (
+                    <>
+                      <div aria-hidden="true" className="uizard-card-center-blob" />
+                      <div className="relative z-10 flex flex-col justify-between gap-5 p-7 sm:p-8 sm:pr-4 sm:w-[48%] flex-shrink-0">
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-3.5">
+                            <div
+                              className={`w-10 h-10 rounded-xl flex items-center justify-center border flex-shrink-0 ${isPurple
+                                  ? 'bg-white/10 border-white/20 text-white'
+                                  : 'bg-[#6419ff]/15 border-[#a881fe]/30 text-[#c7afff]'
+                                }`}
+                            >
+                              <Icon className="w-5 h-5" strokeWidth={1.85} />
+                            </div>
+                            <div className="flex flex-col min-w-0">
+                              <h3 className="text-[22px] sm:text-[24px] font-bold text-white tracking-[-0.02em] leading-[1.2]">
+                                {feat.title}
+                              </h3>
+                              <p
+                                className={`text-[13px] font-semibold leading-snug ${isPurple ? 'text-white/85' : 'text-[#a881fe]'
+                                  }`}
+                              >
+                                {feat.tagline}
+                              </p>
+                            </div>
+                          </div>
+                          <p className="text-[14px] sm:text-[15px] text-white/75 leading-relaxed">
+                            {feat.description}
+                          </p>
+                        </div>
 
-                <div className="space-y-4">
-                  <ul className="space-y-2 pt-4 border-t border-white/[0.1]">
-                    {feat.highlights.map((h) => (
-                      <li key={h} className="flex items-center gap-2.5 text-[13px] text-white/85">
-                        <CheckCircle2 className="w-4 h-4 text-[#61b1ff] flex-shrink-0" strokeWidth={2} />
-                        <span>{h}</span>
-                      </li>
-                    ))}
-                  </ul>
+                        <ul className="space-y-2 pt-4 border-t border-white/[0.1]">
+                          {feat.highlights.map((h) => (
+                            <li key={h} className="flex items-center gap-2.5 text-[13px] text-white/85">
+                              <CheckCircle2 className="w-4 h-4 text-[#61b1ff] flex-shrink-0" strokeWidth={2} />
+                              <span>{h}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
 
-                  <div className="rounded-xl bg-black/45 border border-white/[0.1] px-4 py-3 text-[12px]">
-                    <span className="font-bold text-white">{feat.noteTitle}: </span>
-                    <span className="text-white/65">{feat.noteBody}</span>
-                  </div>
-                </div>
+                      <div
+                        style={{
+                          WebkitMaskImage:
+                            'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 10%, #000 24%, #000 100%)',
+                          maskImage:
+                            'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 10%, #000 24%, #000 100%)',
+                        }}
+                        className="relative flex-1 min-h-[260px] sm:min-h-[320px] w-full overflow-hidden"
+                      >
+                        <img
+                          src={feat.previewImage.dark}
+                          alt={feat.previewImage.alt}
+                          loading="lazy"
+                          className="theme-img-dark absolute top-0 right-0 w-[108%] max-w-none h-auto block"
+                        />
+                        <img
+                          src={feat.previewImage.light}
+                          alt={feat.previewImage.alt}
+                          loading="lazy"
+                          className="theme-img-light absolute top-0 right-0 w-[108%] max-w-none h-auto block"
+                        />
+                      </div>
+                    </>
+                  ) : feat.previewImage.layout === 'bottom-blue-fade' ? (
+                    <>
+                      <div className="space-y-3 px-7 sm:px-8">
+                        <div className="flex items-center gap-3.5">
+                          <div
+                            className={`w-10 h-10 rounded-xl flex items-center justify-center border flex-shrink-0 ${
+                              isPurple
+                                ? 'bg-white/10 border-white/20 text-white'
+                                : 'bg-[#6419ff]/15 border-[#a881fe]/30 text-[#c7afff]'
+                            }`}
+                          >
+                            <Icon className="w-5 h-5" strokeWidth={1.85} />
+                          </div>
+                          <div className="flex flex-col min-w-0">
+                            <h3 className="text-[22px] sm:text-[24px] font-bold text-white tracking-[-0.02em] leading-[1.2]">
+                              {feat.title}
+                            </h3>
+                            <p
+                              className={`text-[13px] font-semibold leading-snug ${
+                                isPurple ? 'text-white/85' : 'text-[#a881fe]'
+                              }`}
+                            >
+                              {feat.tagline}
+                            </p>
+                          </div>
+                        </div>
+                        <p className="text-[14px] sm:text-[15px] text-white/75 leading-relaxed">
+                          {feat.description}
+                        </p>
+                      </div>
+
+                      <div className="relative flex-1 min-h-[220px] sm:min-h-[260px] w-full overflow-hidden">
+                        <img
+                          src={feat.previewImage.dark}
+                          alt={feat.previewImage.alt}
+                          loading="lazy"
+                          className="theme-img-dark absolute top-0 left-1/2 -translate-x-1/2 w-[130%] max-w-none h-auto block"
+                          style={{
+                            WebkitMaskImage:
+                              'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 12%, #000 28%, #000 100%)',
+                            maskImage:
+                              'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 12%, #000 28%, #000 100%)',
+                          }}
+                        />
+                        <img
+                          src={feat.previewImage.light}
+                          alt={feat.previewImage.alt}
+                          loading="lazy"
+                          className="theme-img-light absolute top-0 left-1/2 -translate-x-1/2 w-[130%] max-w-none h-auto block"
+                          style={{
+                            WebkitMaskImage:
+                              'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 14%, #000 32%, #000 100%)',
+                            maskImage:
+                              'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 14%, #000 32%, #000 100%)',
+                          }}
+                        />
+                      </div>
+                    </>
+                  ) : feat.previewImage.layout === 'full-fade-top' ? (
+                    <>
+                      <div className="space-y-3 px-7 sm:px-8">
+                        <div className="flex items-center gap-3.5">
+                          <div
+                            className={`w-10 h-10 rounded-xl flex items-center justify-center border flex-shrink-0 ${isPurple
+                              ? 'bg-white/10 border-white/20 text-white'
+                              : 'bg-[#6419ff]/15 border-[#a881fe]/30 text-[#c7afff]'
+                              }`}
+                          >
+                            <Icon className="w-5 h-5" strokeWidth={1.85} />
+                          </div>
+                          <div className="flex flex-col min-w-0">
+                            <h3 className="text-[22px] sm:text-[24px] font-bold text-white tracking-[-0.02em] leading-[1.2]">
+                              {feat.title}
+                            </h3>
+                            <p
+                              className={`text-[13px] font-semibold leading-snug ${isPurple ? 'text-white/85' : 'text-[#a881fe]'
+                                }`}
+                            >
+                              {feat.tagline}
+                            </p>
+                          </div>
+                        </div>
+                        <p className="text-[14px] sm:text-[15px] text-white/75 leading-relaxed">
+                          {feat.description}
+                        </p>
+                      </div>
+
+                      <div
+                        style={{
+                          WebkitMaskImage:
+                            'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 14%, #000 30%, #000 100%)',
+                          maskImage:
+                            'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 14%, #000 30%, #000 100%)',
+                        }}
+                        className="relative flex-1 min-h-[220px] sm:min-h-[250px] w-full overflow-hidden"
+                      >
+                        <img
+                          src={feat.previewImage.dark}
+                          alt={feat.previewImage.alt}
+                          loading="lazy"
+                          className={`theme-img-dark absolute left-0 -bottom-[4%] ${feat.previewImage.darkHeightClass ?? 'h-[112%]'
+                            } w-auto max-w-none block`}
+                        />
+                        <img
+                          src={feat.previewImage.light}
+                          alt={feat.previewImage.alt}
+                          loading="lazy"
+                          className={`theme-img-light absolute left-0 -bottom-[4%] ${feat.previewImage.lightHeightClass ?? 'h-[112%]'
+                            } w-auto max-w-none block`}
+                        />
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="space-y-3 pr-7 sm:pr-8">
+                        <div className="flex items-center gap-3.5">
+                          <div
+                            className={`w-10 h-10 rounded-xl flex items-center justify-center border flex-shrink-0 ${isPurple
+                              ? 'bg-white/10 border-white/20 text-white'
+                              : 'bg-[#6419ff]/15 border-[#a881fe]/30 text-[#c7afff]'
+                              }`}
+                          >
+                            <Icon className="w-5 h-5" strokeWidth={1.85} />
+                          </div>
+                          <div className="flex flex-col min-w-0">
+                            <h3 className="text-[22px] sm:text-[24px] font-bold text-white tracking-[-0.02em] leading-[1.2]">
+                              {feat.title}
+                            </h3>
+                            <p
+                              className={`text-[13px] font-semibold leading-snug ${isPurple ? 'text-white/85' : 'text-[#a881fe]'
+                                }`}
+                            >
+                              {feat.tagline}
+                            </p>
+                          </div>
+                        </div>
+                        <p className="text-[14px] sm:text-[15px] text-white/75 leading-relaxed">
+                          {feat.description}
+                        </p>
+                      </div>
+
+                      <div className="relative flex-1 min-h-[240px] sm:min-h-[270px] w-full overflow-hidden rounded-tl-2xl border-t border-l border-white/[0.12] bg-black/45 shadow-[0_12px_32px_rgba(15,23,42,0.14)]">
+                        <img
+                          src={feat.previewImage.dark}
+                          alt={feat.previewImage.alt}
+                          loading="lazy"
+                          className="theme-img-dark absolute top-0 left-0 w-[118%] max-w-none h-auto block"
+                        />
+                        <img
+                          src={feat.previewImage.light}
+                          alt={feat.previewImage.alt}
+                          loading="lazy"
+                          className="theme-img-light absolute top-0 left-0 w-[118%] max-w-none h-auto block"
+                        />
+                      </div>
+                    </>
+                  )
+                ) : (
+                  <>
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-3.5">
+                        <div
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center border flex-shrink-0 ${isPurple
+                            ? 'bg-white/10 border-white/20 text-white'
+                            : 'bg-[#6419ff]/15 border-[#a881fe]/30 text-[#c7afff]'
+                            }`}
+                        >
+                          <Icon className="w-5 h-5" strokeWidth={1.85} />
+                        </div>
+                        <div className="flex flex-col min-w-0">
+                          <h3 className="text-[22px] sm:text-[24px] font-bold text-white tracking-[-0.02em] leading-[1.2]">
+                            {feat.title}
+                          </h3>
+                          <p
+                            className={`text-[13px] font-semibold leading-snug ${isPurple ? 'text-white/85' : 'text-[#a881fe]'
+                              }`}
+                          >
+                            {feat.tagline}
+                          </p>
+                        </div>
+                      </div>
+
+                      <p className="text-[14px] sm:text-[15px] text-white/70 leading-relaxed">
+                        {feat.description}
+                      </p>
+                    </div>
+
+                    <div className="space-y-4">
+                      <ul className="space-y-2 pt-4 border-t border-white/[0.1]">
+                        {feat.highlights.map((h) => (
+                          <li key={h} className="flex items-center gap-2.5 text-[13px] text-white/85">
+                            <CheckCircle2 className="w-4 h-4 text-[#61b1ff] flex-shrink-0" strokeWidth={2} />
+                            <span>{h}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <div className="rounded-xl bg-black/45 border border-white/[0.1] px-4 py-3 text-[12px]">
+                        <span className="font-bold text-white">{feat.noteTitle}: </span>
+                        <span className="text-white/65">{feat.noteBody}</span>
+                      </div>
+                    </div>
+                  </>
+                )}
               </motion.article>
             );
           })}
