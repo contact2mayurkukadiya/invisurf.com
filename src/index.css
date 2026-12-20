@@ -94,8 +94,23 @@
 
 .uizard-hero-bg {
   background:
-    radial-gradient(62% 55% at 50% 0%, rgba(90, 34, 212, 0.5) 0%, rgba(26, 6, 56, 0.42) 45%, transparent 80%),
-    linear-gradient(180deg, #0d031e 0%, #05010c 60%, #000000 100%);
+    radial-gradient(58% 44% at 50% 0%, rgba(102, 34, 240, 0.42) 0%, rgba(34, 8, 76, 0.36) 46%, transparent 78%),
+    linear-gradient(180deg, #0b021c 0%, #090116 58%, #000000 100%);
+}
+
+/* Full-bleed curved bright-violet glow behind the hero video frame */
+.hero-video-glow {
+  position: absolute;
+  top: -190px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100vw;
+  min-width: 1120px;
+  height: calc(100% + 290px);
+  z-index: 0;
+  opacity: 0.96;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 72%, transparent 100%);
 }
 
 .uizard-page-hero-bg {
@@ -112,7 +127,7 @@
 }
 
 .uizard-purple-heading {
-  background: linear-gradient(90deg, #ffffff 0%, #c6afff 42%, #a881fe 72%, #7c3aed 100%);
+  background: linear-gradient(90deg, #ffffff 0%, #efe9ff 26%, #9d5cff 62%, #6d28d9 84%, #4c1d95 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -140,10 +155,11 @@
   inset: 0;
   border-radius: inherit;
   background: radial-gradient(
-    420px circle at var(--mouse-x) var(--mouse-y),
-    rgba(100, 25, 255, 0.38) 0%,
-    rgba(168, 129, 254, 0.14) 36%,
-    transparent 70%
+    440px circle at var(--mouse-x) var(--mouse-y),
+    rgba(138, 60, 255, 0.68) 0%,
+    rgba(100, 25, 255, 0.42) 30%,
+    rgba(76, 12, 196, 0.18) 54%,
+    transparent 74%
   );
   opacity: 0;
   pointer-events: none;
@@ -160,10 +176,11 @@
   border-radius: inherit;
   padding: 1.25px;
   background: radial-gradient(
-    320px circle at var(--mouse-x) var(--mouse-y),
-    rgba(196, 168, 255, 0.92) 0%,
-    rgba(100, 25, 255, 0.55) 40%,
-    transparent 72%
+    360px circle at var(--mouse-x) var(--mouse-y),
+    rgba(220, 200, 255, 1) 0%,
+    rgba(148, 82, 255, 0.85) 36%,
+    rgba(100, 25, 255, 0.35) 60%,
+    transparent 78%
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -187,7 +204,7 @@
 
 .uizard-card-dark:hover,
 .uizard-card-purple:hover {
-  border-color: rgba(168, 129, 254, 0.24);
+  border-color: rgba(178, 140, 255, 0.36);
   transform: translateY(-2px);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
 }
@@ -201,13 +218,14 @@
 
 /* Video placeholder glass frame (GPU-friendly, no heavy backdrop blur) */
 .uizard-video-frame {
-  background: rgba(168, 129, 254, 0.08);
-  border: 1px solid rgba(168, 129, 254, 0.28);
+  background: rgba(139, 92, 246, 0.14);
+  border: 1px solid rgba(183, 148, 255, 0.42);
   border-radius: 1.5rem;
   padding: 0.625rem;
   box-shadow:
-    0 20px 56px rgba(100, 25, 255, 0.18),
-    0 1px 1px 0 rgba(255, 255, 255, 0.14) inset;
+    0 24px 72px rgba(124, 58, 237, 0.34),
+    0 0 0 1px rgba(196, 168, 255, 0.14) inset,
+    0 1px 1px 0 rgba(255, 255, 255, 0.18) inset;
 }
 
 /* Eyebrow pill badge */
@@ -307,8 +325,60 @@
 
 /* Horizontal edge fade mask for compatibility logo strip */
 .edge-fade-x {
-  mask-image: linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.25) 6%,
+    rgba(0, 0, 0, 0.72) 13%,
+    #000 20%,
+    #000 80%,
+    rgba(0, 0, 0, 0.72) 87%,
+    rgba(0, 0, 0, 0.25) 94%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.25) 6%,
+    rgba(0, 0, 0, 0.72) 13%,
+    #000 20%,
+    #000 80%,
+    rgba(0, 0, 0, 0.72) 87%,
+    rgba(0, 0, 0, 0.25) 94%,
+    transparent 100%
+  );
+}
+
+/* Seamless infinite marquee for compatibility logo strip */
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-viewport {
+  overflow: hidden;
+  width: 100%;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 30s linear infinite;
+  will-change: transform;
+}
+
+.marquee-viewport:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
 }
 
 /* Caret blink for hero animated prompt */
@@ -379,6 +449,10 @@ html.light .uizard-hero-bg {
     linear-gradient(180deg, #f3efff 0%, #f8f9fc 62%, #ffffff 100%);
 }
 
+html.light .hero-video-glow {
+  opacity: 0.26;
+}
+
 html.light .uizard-page-hero-bg {
   background:
     radial-gradient(55% 80% at 50% 0%, rgba(100, 25, 255, 0.12) 0%, rgba(168, 129, 254, 0.06) 45%, rgba(248, 249, 252, 0) 85%),
@@ -393,7 +467,7 @@ html.light .uizard-hero-heading {
 }
 
 html.light .uizard-purple-heading {
-  background: linear-gradient(90deg, #0f172a 0%, #5b21b6 45%, #6419ff 78%, #7c3aed 100%);
+  background: linear-gradient(90deg, #0f172a 0%, #4c1d95 45%, #5b21b6 76%, #3b0764 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -409,9 +483,9 @@ html.light .uizard-card-purple {
 html.light .uizard-card-dark::before,
 html.light .uizard-card-purple::before {
   background: radial-gradient(
-    420px circle at var(--mouse-x) var(--mouse-y),
-    rgba(100, 25, 255, 0.09) 0%,
-    rgba(168, 129, 254, 0.05) 36%,
+    440px circle at var(--mouse-x) var(--mouse-y),
+    rgba(124, 58, 237, 0.22) 0%,
+    rgba(139, 92, 246, 0.1) 34%,
     transparent 70%
   );
 }

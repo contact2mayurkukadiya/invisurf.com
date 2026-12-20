@@ -4,9 +4,9 @@ interface LogoProps {
   theme?: 'dark' | 'light';
 }
 
-export default function Logo({ className = 'w-8 h-8', size, theme = 'dark' }: LogoProps) {
+export default function Logo({ className = 'w-8 h-8', size }: LogoProps) {
   const style = size ? { width: size, height: size } : undefined;
-  const src = theme === 'light' ? '/purple-dark.svg' : '/purple-light.svg';
+  const dimension = typeof size === 'number' ? size : undefined;
 
   return (
     <div
@@ -14,9 +14,13 @@ export default function Logo({ className = 'w-8 h-8', size, theme = 'dark' }: Lo
       style={style}
     >
       <img
-        src={src}
+        src="/logo.svg"
         alt="InviSurf logo"
-        className="w-full h-full object-contain"
+        width={dimension}
+        height={dimension}
+        decoding="sync"
+        draggable={false}
+        className="w-full h-full object-contain block select-none"
       />
     </div>
   );

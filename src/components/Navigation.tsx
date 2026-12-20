@@ -141,13 +141,10 @@ export default function Navigation({
             aria-label="InviSurf Home"
           >
             <div
-              className={`w-9 h-9 rounded-lg flex items-center justify-center p-1 shadow-sm transition-transform duration-200 group-hover:scale-105 ${
-                theme === 'light'
-                  ? 'bg-white border border-black/10'
-                  : 'bg-black border border-white/[0.14]'
-              }`}
+              className={`w-8 h-8 rounded-[7px] flex items-center justify-center overflow-hidden flex-shrink-0 ${theme === 'light' ? 'ring-1 ring-black/10 shadow-sm' : 'shadow-sm'
+                }`}
             >
-              <Logo size={26} theme={theme} />
+              <Logo size={32} theme={theme} />
             </div>
             <span className="font-display text-white font-semibold text-xl tracking-[-0.02em] leading-none">
               InviSurf
@@ -172,20 +169,18 @@ export default function Navigation({
                     onClick={() => (menu.path ? handleLinkClick(menu.path) : setOpenDropdown(isOpen ? null : menu.id))}
                     aria-expanded={hasItems ? isOpen : undefined}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[15px] font-bold tracking-[-0.01em] whitespace-nowrap transition-colors duration-150 cursor-pointer ${
-                      menu.accent
-                        ? 'text-[#a881fe] hover:text-[#c7afff]'
-                        : isActive || isOpen
+                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[15px] font-bold tracking-[-0.01em] whitespace-nowrap transition-colors duration-150 cursor-pointer ${menu.accent
+                      ? 'text-[#a881fe] hover:text-[#c7afff]'
+                      : isActive || isOpen
                         ? 'text-white'
                         : 'text-white/90 hover:text-white'
-                    }`}
+                      }`}
                   >
                     <span>{menu.label}</span>
                     {hasItems && (
                       <ChevronDown
-                        className={`w-3.5 h-3.5 opacity-70 transition-transform duration-200 ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
+                        className={`w-3.5 h-3.5 opacity-70 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''
+                          }`}
                       />
                     )}
                   </button>
@@ -302,11 +297,10 @@ export default function Navigation({
                   href={item.path}
                   onClick={(e) => handleAnchorClick(e, item.path)}
                   aria-current={active ? 'page' : undefined}
-                  className={`block w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-[#6419ff]/20 text-white border border-[#a881fe]/30'
-                      : 'text-white/75 hover:text-white hover:bg-white/[0.05] border border-transparent'
-                  }`}
+                  className={`block w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${active
+                    ? 'bg-[#6419ff]/20 text-white border border-[#a881fe]/30'
+                    : 'text-white/75 hover:text-white hover:bg-white/[0.05] border border-transparent'
+                    }`}
                 >
                   {item.name}
                 </a>

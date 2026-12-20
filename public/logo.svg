@@ -1,0 +1,226 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Dark inner vertical back walls -->
+    <linearGradient id="darkWallLeft" x1="235" y1="520" x2="345" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#281A58"/>
+      <stop offset="100%" stop-color="#22154B"/>
+    </linearGradient>
+    <linearGradient id="darkWallRight" x1="789" y1="504" x2="679" y2="224" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#281A58"/>
+      <stop offset="100%" stop-color="#22154B"/>
+    </linearGradient>
+
+    <!-- Outer diagonal bars (top-right & bottom-left) -->
+    <linearGradient id="topRightBarGrad" x1="715" y1="225" x2="465" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8D43FA"/>
+      <stop offset="38%" stop-color="#7637E4"/>
+      <stop offset="72%" stop-color="#643BD6"/>
+      <stop offset="100%" stop-color="#533EC3"/>
+    </linearGradient>
+    <linearGradient id="bottomLeftBarGrad" x1="355" y1="812" x2="574" y2="634" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#843AF4"/>
+      <stop offset="48%" stop-color="#6937DA"/>
+      <stop offset="100%" stop-color="#533EC3"/>
+    </linearGradient>
+
+    <!-- Upper & lower diagonal ribbons: sky-blue carries cleanly up to the arch edge, then solid #7835E6 under the arch -->
+    <linearGradient id="upperRibbonGrad" x1="340" y1="310" x2="750" y2="545" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4218A6" stop-opacity="1"/>
+      <stop offset="8%" stop-color="#5626C6" stop-opacity="1"/>
+      <stop offset="15%" stop-color="#6B3CE0" stop-opacity="1"/>
+      <stop offset="28%" stop-color="#7B6FF8" stop-opacity="0.86"/>
+      <stop offset="52%" stop-color="#889AFE" stop-opacity="0.78"/>
+      <stop offset="80%" stop-color="#98ACFE" stop-opacity="0.80"/>
+      <stop offset="88%" stop-color="#7835E6" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#7835E6" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="lowerRibbonGrad" x1="684" y1="714" x2="274" y2="479" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4218A6" stop-opacity="1"/>
+      <stop offset="8%" stop-color="#5626C6" stop-opacity="1"/>
+      <stop offset="15%" stop-color="#6B3CE0" stop-opacity="1"/>
+      <stop offset="28%" stop-color="#7B6FF8" stop-opacity="0.86"/>
+      <stop offset="52%" stop-color="#889AFE" stop-opacity="0.78"/>
+      <stop offset="80%" stop-color="#98ACFE" stop-opacity="0.80"/>
+      <stop offset="88%" stop-color="#7835E6" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#7835E6" stop-opacity="1"/>
+    </linearGradient>
+
+    <!-- Bright front vertical ribbon color (creates crisp 2-color contrast along the corner fold) -->
+    <linearGradient id="leftFrontGrad" x1="245" y1="350" x2="345" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A4FFE" stop-opacity="1"/>
+      <stop offset="32%" stop-color="#8E43FC" stop-opacity="0.96"/>
+      <stop offset="72%" stop-color="#8039F2" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#7835E6" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rightFrontGrad" x1="779" y1="674" x2="679" y2="504" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A4FFE" stop-opacity="1"/>
+      <stop offset="32%" stop-color="#8E43FC" stop-opacity="0.96"/>
+      <stop offset="72%" stop-color="#8039F2" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#7835E6" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Inner translucent curved arches (rich purple against sky-blue edge, fading smoothly into outer vertical face) -->
+    <linearGradient id="leftArchGrad" x1="469" y1="424" x2="249" y2="509" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5872F2" stop-opacity="0.88"/>
+      <stop offset="34%" stop-color="#6152EE" stop-opacity="0.92"/>
+      <stop offset="48%" stop-color="#652FE8" stop-opacity="0.96"/>
+      <stop offset="76%" stop-color="#6F32EC" stop-opacity="0.94"/>
+      <stop offset="96%" stop-color="#8A42FA" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#8E44FD" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="rightArchGrad" x1="555" y1="600" x2="775" y2="515" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5872F2" stop-opacity="0.88"/>
+      <stop offset="34%" stop-color="#6152EE" stop-opacity="0.92"/>
+      <stop offset="48%" stop-color="#652FE8" stop-opacity="0.96"/>
+      <stop offset="76%" stop-color="#6F32EC" stop-opacity="0.94"/>
+      <stop offset="96%" stop-color="#8A42FA" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#8E44FD" stop-opacity="0.85"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1024" height="1024" fill="#FEFEFE"/>
+
+  <!-- 1. Back Dark Vertical Walls -->
+  <g id="back-walls">
+    <path id="left-dark-wall" fill="url(#darkWallLeft)"
+      d="M 235,485
+         L 235,711.2
+         C 235,732.2 248,754.7 266,765.1
+         L 342,809
+         C 356,817.1 366,819.5 376,819.5
+         L 354,800
+         C 343,790 339,776 339,760
+         L 339,589.4 Z"/>
+
+    <path id="right-dark-wall" fill="url(#darkWallRight)"
+      d="M 789,539
+         L 789,312.8
+         C 789,291.8 776,269.3 758,258.9
+         L 702,228
+         L 685,228
+         L 685,434.6 Z"/>
+  </g>
+
+  <!-- 2. Outer Diagonal Bars (Behind Frosted Diagonals) -->
+  <g id="outer-bars">
+    <path id="top-right-bar" fill="url(#topRightBarGrad)"
+      d="M 789,312.8
+         C 789,291.8 776,269.3 758,258.9
+         L 682,215
+         C 661,202.9 639,202.9 618,215
+         L 385,349.5
+         L 352,356.5
+         C 379,376 409,391 439,395
+         C 484,400 529,388 569,365
+         L 726,274.3
+         C 742,265.1 759,263 771,273
+         C 781,281.5 789,297 789,312.8 Z"/>
+
+    <path id="bottom-left-bar" fill="url(#bottomLeftBarGrad)"
+      d="M 360,818.6
+         C 375,821.5 391,817.6 406,809
+         L 639,674.5
+         L 672,667.5
+         C 645,648 615,633 585,629
+         C 540,624 495,636 455,659
+         L 339,726
+         L 339,768
+         C 339,792 346,808 360,818.6 Z"/>
+  </g>
+
+  <!-- 3. Back-Turning Inner Peak & Frosted Diagonal Ribbons -->
+  <g id="diagonal-ribbons">
+    <path id="ribbon-right-to-upper" fill="url(#upperRibbonGrad)"
+      d="M 342,286.2
+         C 371,269.5 399,269.5 428,286.2
+         L 461.4,305.5
+         L 685,434.6
+         L 758,476.7
+         C 776,487.1 789,509.6 789,530.6
+         L 789,580
+         L 685,580
+         L 685,586
+         C 685,558 669,539.5 650,528.5
+         L 469,424
+         L 352,356.5
+         C 342,350.7 339,356 339,368
+         L 339,296 Z"/>
+
+    <path id="ribbon-left-to-lower" fill="url(#lowerRibbonGrad)"
+      d="M 682,737.8
+         C 653,754.5 625,754.5 596,737.8
+         L 562.6,718.5
+         L 339,589.4
+         L 266,547.3
+         C 248,536.9 235,514.4 235,493.4
+         L 235,384
+         C 235,363 248,340.5 266,330.1
+         L 342,286.2
+         C 348.67,282.36 355.29,279.40 361.89,277.32
+         C 349,294 339,320 339,358
+         L 339,438
+         C 339,466 355,484.5 374,495.5
+         L 555,600
+         L 672,667.5
+         C 682,673.3 685,668 685,656
+         L 685,728 Z"/>
+  </g>
+
+  <!-- 4. Front Vertical Faces (Crisp 2-Color Corner Folds) -->
+  <g id="front-corner-caps">
+    <path id="bottom-right-base-cap" fill="#7835E6"
+      d="M 685,550
+         L 789,550
+         L 789,640
+         C 789,661 776,683.5 758,693.9
+         L 682,737.8
+         C 675.33,741.64 668.71,744.60 662.11,746.68
+         C 675,730 685,704 685,666 Z"/>
+
+    <path id="left-front-face" fill="url(#leftFrontGrad)"
+      d="M 235,384
+         C 235,363 248,340.5 266,330.1
+         L 342,286.2
+         C 348.67,282.36 355.29,279.40 361.89,277.32
+         C 349,294 339,320 339,358
+         L 339,438
+         C 339,466 355,484.5 374,495.5
+         C 360,511 344,545 339,589.4
+         L 266,547.3
+         C 248,536.9 235,514.4 235,493.4 Z"/>
+
+    <path id="right-front-face" fill="url(#rightFrontGrad)"
+      d="M 789,640
+         C 789,661 776,683.5 758,693.9
+         L 682,737.8
+         C 675.33,741.64 668.71,744.60 662.11,746.68
+         C 675,730 685,704 685,666
+         L 685,586
+         C 685,558 669,539.5 650,528.5
+         C 664,513 680,479 685,434.6
+         L 758,476.7
+         C 776,487.1 789,509.6 789,530.6 Z"/>
+  </g>
+
+  <!-- 5. Inner Translucent Curved Arches -->
+  <g id="inner-arches">
+    <path id="left-middle-arch" fill="url(#leftArchGrad)"
+      d="M 469,424
+         C 432,445 398,468 374,495.5
+         C 360,511 344,545 339,589.4
+         L 266,547.3
+         C 252.5,539.5 241.81,524.89 237.3,509.2
+         C 242,490 268,472 342,456
+         C 376,448 425,435 469,424 Z"/>
+
+    <path id="right-middle-arch" fill="url(#rightArchGrad)"
+      d="M 555,600
+         C 592,579 626,556 650,528.5
+         C 664,513 680,479 685,434.6
+         L 758,476.7
+         C 771.5,484.5 782.19,499.11 786.7,514.8
+         C 782,534 756,552 682,568
+         C 648,576 599,589 555,600 Z"/>
+  </g>
+</svg>

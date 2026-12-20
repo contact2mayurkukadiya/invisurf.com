@@ -119,12 +119,12 @@ export default function Home({ onNavigate }: HomeProps) {
 
       {/* HERO + VIDEO + COMPATIBILITY STRIP (Dark Purple Atmospheric Gradient) */}
       <section className="uizard-hero-bg relative pt-20 sm:pt-24 pb-16 px-4 sm:px-6 lg:px-8 overflow-x-clip">
-        <div className="max-w-5xl mx-auto text-center">
+        <div className="max-w-5xl mx-auto text-center relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="space-y-6"
+            className="relative z-10 space-y-6"
           >
             <h1 className="font-display text-[2.75rem] sm:text-[4rem] lg:text-[4.5rem] font-medium tracking-[-0.025em] leading-[1.03] uizard-hero-heading">
               Browse invisibly.
@@ -168,13 +168,130 @@ export default function Home({ onNavigate }: HomeProps) {
           </motion.div>
 
           {/* DEDICATED VIDEO PLACEHOLDER FRAME (Uizard purple glass frame) */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-14 max-w-5xl mx-auto"
-          >
-            <div className="uizard-video-frame">
+          <div className="relative mt-14 max-w-5xl mx-auto">
+            {/* Full-bleed vibrant violet curved light sweeps behind the video */}
+            <div
+              className="hero-video-glow pointer-events-none select-none"
+              aria-hidden="true"
+            >
+              <svg
+                viewBox="0 0 1440 680"
+                preserveAspectRatio="xMidYMin slice"
+                className="w-full h-full block"
+              >
+                <defs>
+                  {/* Deep center-top ambient purple wash */}
+                  <radialGradient id="heroGlowTopLeft" cx="8%" cy="42%" r="48%">
+                    <stop offset="0%" stopColor="#9d5cff" stopOpacity="0.92" />
+                    <stop offset="35%" stopColor="#6f25ff" stopOpacity="0.58" />
+                    <stop offset="72%" stopColor="#2e0a78" stopOpacity="0.22" />
+                    <stop offset="100%" stopColor="#090118" stopOpacity="0" />
+                  </radialGradient>
+
+                  <radialGradient id="heroGlowRightWing" cx="95%" cy="42%" r="52%">
+                    <stop offset="0%" stopColor="#9a56ff" stopOpacity="0.95" />
+                    <stop offset="32%" stopColor="#7026ff" stopOpacity="0.72" />
+                    <stop offset="68%" stopColor="#3c0e9e" stopOpacity="0.28" />
+                    <stop offset="100%" stopColor="#090118" stopOpacity="0" />
+                  </radialGradient>
+
+                  {/* Left diagonal sweeping curve body */}
+                  <linearGradient id="heroLeftSweep" x1="0%" y1="15%" x2="88%" y2="85%">
+                    <stop offset="0%" stopColor="#a060ff" stopOpacity="0.95" />
+                    <stop offset="28%" stopColor="#7c33ff" stopOpacity="0.88" />
+                    <stop offset="65%" stopColor="#4c14bf" stopOpacity="0.48" />
+                    <stop offset="100%" stopColor="#0a021a" stopOpacity="0" />
+                  </linearGradient>
+
+                  {/* Bright luminous ridge along left diagonal */}
+                  <linearGradient id="heroLeftRidge" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#c9a8ff" stopOpacity="0.82" />
+                    <stop offset="40%" stopColor="#9a5cff" stopOpacity="0.72" />
+                    <stop offset="100%" stopColor="#6419ff" stopOpacity="0" />
+                  </linearGradient>
+
+                  {/* Soft purple haze above left ridge */}
+                  <linearGradient id="heroLeftHaze" x1="0%" y1="0%" x2="80%" y2="100%">
+                    <stop offset="0%" stopColor="#8440ff" stopOpacity="0.48" />
+                    <stop offset="55%" stopColor="#4e16b8" stopOpacity="0.22" />
+                    <stop offset="100%" stopColor="#090118" stopOpacity="0" />
+                  </linearGradient>
+
+                  {/* Right rising sweeping curve */}
+                  <linearGradient id="heroRightSweep" x1="100%" y1="10%" x2="12%" y2="92%">
+                    <stop offset="0%" stopColor="#9d5aff" stopOpacity="0.98" />
+                    <stop offset="32%" stopColor="#792eff" stopOpacity="0.92" />
+                    <stop offset="68%" stopColor="#4611b3" stopOpacity="0.46" />
+                    <stop offset="100%" stopColor="#090118" stopOpacity="0" />
+                  </linearGradient>
+
+                  <filter id="heroSoftBlur" x="-25%" y="-25%" width="150%" height="150%">
+                    <feGaussianBlur stdDeviation="38" />
+                  </filter>
+
+                  <filter id="heroRidgeBlur" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="12" />
+                  </filter>
+                </defs>
+
+                {/* Atmospheric wide blooms on both sides */}
+                <rect x="0" y="0" width="1440" height="680" fill="url(#heroGlowTopLeft)" />
+                <rect x="0" y="0" width="1440" height="680" fill="url(#heroGlowRightWing)" />
+
+                {/* Left upper diagonal soft haze */}
+                <path
+                  d="M-60 -20 L520 340 L480 420 L-60 220 Z"
+                  fill="url(#heroLeftHaze)"
+                  filter="url(#heroSoftBlur)"
+                />
+
+                {/* Left vibrant curved wing */}
+                <path
+                  d="M-40 165 C150 225, 290 295, 505 420 L505 680 L-40 680 Z"
+                  fill="url(#heroLeftSweep)"
+                />
+
+                {/* Crisp luminous ridge slicing down-right along the left curve */}
+                <path
+                  d="M-40 160 C150 220, 290 290, 515 418 L470 432 C265 316, 132 246, -40 198 Z"
+                  fill="url(#heroLeftRidge)"
+                  filter="url(#heroRidgeBlur)"
+                />
+
+                {/* Right vibrant curved wing */}
+                <path
+                  d="M1480 28 C1260 155, 1085 280, 915 445 L915 680 L1480 680 Z"
+                  fill="url(#heroRightSweep)"
+                  filter="url(#heroSoftBlur)"
+                />
+
+                {/* Sharper bright inner core on the right curve */}
+                <path
+                  d="M1480 95 C1295 205, 1140 320, 980 480 L980 680 L1480 680 Z"
+                  fill="url(#heroRightSweep)"
+                  opacity="0.78"
+                />
+
+                {/* Dark deep-violet center pocket right behind the video top edge */}
+                <ellipse
+                  cx="720"
+                  cy="240"
+                  rx="360"
+                  ry="200"
+                  fill="#0b021d"
+                  opacity="0.72"
+                  filter="url(#heroSoftBlur)"
+                />
+              </svg>
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10"
+            >
+              <div className="uizard-video-frame">
               {/*
                 VIDEO SLOT:
                 When your demo video is ready, replace the placeholder div below with:
@@ -202,7 +319,7 @@ export default function Home({ onNavigate }: HomeProps) {
                   </div>
                   <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-mono text-white/40">
                     <Video className="w-3 h-3 text-[#a881fe]" />
-                    <span>InviSurf Product Demo · 16:9</span>
+                    <span>InviSurf - Invisible Surface · 16:9</span>
                   </div>
                   <div className="w-10" aria-hidden="true" />
                 </div>
@@ -223,22 +340,31 @@ export default function Home({ onNavigate }: HomeProps) {
                 </div>
               </div>
             </div>
-          </motion.div>
+            </motion.div>
+          </div>
 
-          {/* COMPATIBILITY STRIP (mirrors Uizard trust logo strip with edge fades) */}
+          {/* COMPATIBILITY STRIP (smooth infinite marquee with edge fades) */}
           <div className="mt-16 space-y-6">
             <p className="text-[14px] font-medium text-white/60">
               Stays invisible during screen sharing and recording on the apps you use every day
             </p>
-            <div className="edge-fade-x overflow-hidden">
-              <div className="flex flex-wrap items-center justify-center gap-x-9 gap-y-4 sm:gap-x-12 py-1">
-                {COMPATIBLE_APPS.map((app) => (
-                  <span
-                    key={app}
-                    className="text-white/55 hover:text-white transition-colors duration-200 font-display text-lg sm:text-xl font-semibold tracking-[-0.02em] select-none"
+            <div className="marquee-viewport edge-fade-x max-w-5xl mx-auto">
+              <div className="marquee-track py-2">
+                {[0, 1].map((dupIndex) => (
+                  <div
+                    key={dupIndex}
+                    className="flex items-center flex-shrink-0"
+                    aria-hidden={dupIndex === 1 ? 'true' : undefined}
                   >
-                    {app}
-                  </span>
+                    {COMPATIBLE_APPS.map((app) => (
+                      <span
+                        key={`${dupIndex}-${app}`}
+                        className="px-7 sm:px-10 text-white/75 hover:text-white transition-colors duration-200 font-display text-lg sm:text-xl font-semibold tracking-[-0.02em] whitespace-nowrap select-none"
+                      >
+                        {app}
+                      </span>
+                    ))}
+                  </div>
                 ))}
               </div>
             </div>

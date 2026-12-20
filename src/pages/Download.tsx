@@ -15,8 +15,8 @@ import { trackEvent } from '../analytics';
 import { submitNotifySubscription } from '../lib/notifyClient';
 
 const WINDOWS_INSTALLER_URL =
-  'https://github.com/contact2mayurkukadiya/invisurf.com/releases/download/w_v1.0.0/W_InviSurf_1.0.0.exe';
-const WINDOWS_INSTALLER_FILENAME = 'W_InviSurf_1.0.0.exe';
+  'https://github.com/contact2mayurkukadiya/invisurf.com/releases/download/w_v1.0.0/InviSurf.Setup.1.0.0.exe';
+const WINDOWS_INSTALLER_FILENAME = 'InviSurf.Setup.1.0.0.exe';
 
 export default function Download() {
   const [selectedOS, setSelectedOS] = useState<'windows' | 'mac'>('windows');

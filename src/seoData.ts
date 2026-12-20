@@ -22,7 +22,7 @@ const ORGANIZATION_SCHEMA = {
   "@type": "Organization",
   "name": "InviSurf",
   "url": BASE_URL,
-  "logo": `${BASE_URL}/purple-light.svg`,
+  "logo": `${BASE_URL}/logo.png`,
   "description": "InviSurf provides screen-shield invisible browser technology for secure presentations, meetings, and confidential multitasking.",
   "contactPoint": {
     "@type": "ContactPoint",
