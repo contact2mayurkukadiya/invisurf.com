@@ -111,22 +111,24 @@ function TypingPrompt() {
 
 export default function Home({ onNavigate }: HomeProps) {
   const [activeFaq, setActiveFaq] = useState<string | null>('faq-1');
-  const [heroStage, setHeroStage] = useState<'video' | 'text' | 'logo' | 'prompt' | 'showcase'>('text');
+  const [heroStage, setHeroStage] = useState<'video' | 'text' | 'logo' | 'prompt' | 'showcase' | 'showcase2' | 'showcase3'>('text');
   const [showShowcase, setShowShowcase] = useState(false);
   // Temporary dev replay controls (easy to remove when video animation is finalized)
   const [devPhaseInput, setDevPhaseInput] = useState<number>(1);
   const [replayKey, setReplayKey] = useState(0);
 
   const handleDevReplay = () => {
-    const phaseMap: Record<number, 'text' | 'logo' | 'prompt' | 'showcase'> = {
+    const phaseMap: Record<number, 'text' | 'logo' | 'prompt' | 'showcase' | 'showcase2' | 'showcase3'> = {
       1: 'text',
       2: 'logo',
       3: 'prompt',
       4: 'showcase',
+      5: 'showcase2',
+      6: 'showcase3',
     };
-    const clamped = Math.max(1, Math.min(4, devPhaseInput || 1));
+    const clamped = Math.max(1, Math.min(6, devPhaseInput || 1));
     setDevPhaseInput(clamped);
-    setShowShowcase(clamped === 4);
+    setShowShowcase(clamped >= 4);
     setHeroStage(phaseMap[clamped]);
     setReplayKey((k) => k + 1);
   };
@@ -365,8 +367,11 @@ export default function Home({ onNavigate }: HomeProps) {
 
                   {heroStage === 'logo' && <AnimatedLogoStage key={`logo-${replayKey}`} />}
 
-                  {(showShowcase || heroStage === 'showcase') && (
-                    <FeatureVideoStage key={`showcase-${replayKey}`} />
+                  {(showShowcase || heroStage === 'showcase' || heroStage === 'showcase2' || heroStage === 'showcase3') && (
+                    <FeatureVideoStage
+                      key={`showcase-${replayKey}`}
+                      initialPhase={heroStage === 'showcase3' ? 6 : heroStage === 'showcase2' ? 5 : 4}
+                    />
                   )}
 
                   {heroStage === 'prompt' && (
@@ -388,7 +393,7 @@ export default function Home({ onNavigate }: HomeProps) {
                   id="dev-phase-input"
                   type="number"
                   min={1}
-                  max={4}
+                  max={6}
                   value={devPhaseInput}
                   onChange={(e) => setDevPhaseInput(Number(e.target.value))}
                   className="w-12 h-8 rounded-lg bg-white/[0.06] border border-white/[0.14] text-center text-white font-semibold focus:outline-none focus:border-[#a881fe]"
