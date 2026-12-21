@@ -1,13 +1,18 @@
 import { useState, useEffect } from 'react';
+import type React from 'react';
 import {
   CheckCircle2,
   ArrowRight,
   Plus,
   Minus,
+  RotateCcw,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import SEO from '../seo';
 import BrowserFeatures from '../components/BrowserFeatures';
+import AnimatedLogoStage from '../components/AnimatedLogoStage';
+import PromptSlideStage from '../components/PromptSlideStage';
+import FeatureVideoStage from '../components/FeatureVideoStage';
 import { trackEvent } from '../analytics';
 
 interface HomeProps {
@@ -64,6 +69,8 @@ const FAQS = [
   },
 ];
 
+const REVEAL_HEADLINE = 'Introducing New Edge of Browsing';
+
 function TypingPrompt() {
   const [phraseIndex, setPhraseIndex] = useState(0);
   const [displayText, setDisplayText] = useState('');
@@ -104,6 +111,38 @@ function TypingPrompt() {
 
 export default function Home({ onNavigate }: HomeProps) {
   const [activeFaq, setActiveFaq] = useState<string | null>('faq-1');
+  const [heroStage, setHeroStage] = useState<'video' | 'text' | 'logo' | 'prompt' | 'showcase'>('text');
+  const [showShowcase, setShowShowcase] = useState(false);
+  // Temporary dev replay controls (easy to remove when video animation is finalized)
+  const [devPhaseInput, setDevPhaseInput] = useState<number>(1);
+  const [replayKey, setReplayKey] = useState(0);
+
+  const handleDevReplay = () => {
+    const phaseMap: Record<number, 'text' | 'logo' | 'prompt' | 'showcase'> = {
+      1: 'text',
+      2: 'logo',
+      3: 'prompt',
+      4: 'showcase',
+    };
+    const clamped = Math.max(1, Math.min(4, devPhaseInput || 1));
+    setDevPhaseInput(clamped);
+    setShowShowcase(clamped === 4);
+    setHeroStage(phaseMap[clamped]);
+    setReplayKey((k) => k + 1);
+  };
+
+  useEffect(() => {
+    if (heroStage === 'text') {
+      // Immediately advance to Phase 2 (logo) once Phase 1 text finishes vanishing
+      const timer = window.setTimeout(() => setHeroStage('logo'), 3650);
+      return () => window.clearTimeout(timer);
+    }
+    if (heroStage === 'logo') {
+      // Advance to Phase 3 (sliding prompt box) once Phase 2 logo finishes exiting
+      const timer = window.setTimeout(() => setHeroStage('prompt'), 5450);
+      return () => window.clearTimeout(timer);
+    }
+  }, [heroStage, replayKey]);
 
   return (
     <div className="relative bg-black">
@@ -288,16 +327,81 @@ export default function Home({ onNavigate }: HomeProps) {
               className="relative z-10"
             >
               <div className="uizard-video-frame">
-              <div className="relative aspect-video w-full rounded-[16px] bg-[#07030f] border border-white/[0.08] overflow-hidden">
-                <video
-                  src="/invisurf-logo-animation.mp4"
-                  autoPlay
-                  muted
-                  playsInline
-                  className="w-full h-full object-cover"
-                />
+                <div className="hero-video-viewport relative aspect-video w-full rounded-[16px] bg-black border border-white/[0.08] overflow-hidden">
+                  {/*
+                  VIDEO SLOT (temporarily disabled — change initial heroStage back to 'video' to re-enable):
+                  {heroStage === 'video' && (
+                    <video
+                      src="/invisurf-logo-animation.mp4"
+                      autoPlay
+                      muted
+                      playsInline
+                      onEnded={() => setHeroStage('text')}
+                      className="w-full h-full object-cover"
+                    />
+                  )}
+                */}
+
+                  {heroStage === 'text' && (
+                    <div
+                      key={`text-${replayKey}`}
+                      className="video-reveal-overlay absolute inset-0 bg-black flex items-center justify-center px-6 sm:px-12 overflow-hidden"
+                    >
+                      <div className="video-reveal-stage relative max-w-5xl mx-auto text-center select-none">
+                        <span className="font-display block whitespace-nowrap text-2xl sm:text-4xl lg:text-[3.75rem] font-light tracking-[-0.015em] leading-[1.1]">
+                          {Array.from(REVEAL_HEADLINE).map((char, index) => (
+                            <span
+                              key={`${char}-${index}`}
+                              className="video-reveal-char"
+                              style={{ '--char-index': index } as React.CSSProperties}
+                            >
+                              {char === ' ' ? '\u00A0' : char}
+                            </span>
+                          ))}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  {heroStage === 'logo' && <AnimatedLogoStage key={`logo-${replayKey}`} />}
+
+                  {(showShowcase || heroStage === 'showcase') && (
+                    <FeatureVideoStage key={`showcase-${replayKey}`} />
+                  )}
+
+                  {heroStage === 'prompt' && (
+                    <PromptSlideStage
+                      key={`prompt-${replayKey}`}
+                      onFadeOutStart={() => setShowShowcase(true)}
+                      onComplete={() => setHeroStage('showcase')}
+                    />
+                  )}
+                </div>
               </div>
-            </div>
+
+              {/* Temporary dev replay bar — remove once animation is finalized */}
+              <div className="mt-3 flex items-center justify-center gap-2 text-xs text-white/70">
+                <label htmlFor="dev-phase-input" className="font-medium">
+                  Phase
+                </label>
+                <input
+                  id="dev-phase-input"
+                  type="number"
+                  min={1}
+                  max={4}
+                  value={devPhaseInput}
+                  onChange={(e) => setDevPhaseInput(Number(e.target.value))}
+                  className="w-12 h-8 rounded-lg bg-white/[0.06] border border-white/[0.14] text-center text-white font-semibold focus:outline-none focus:border-[#a881fe]"
+                />
+                <button
+                  type="button"
+                  onClick={handleDevReplay}
+                  className="h-8 px-3 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] text-white font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Replay</span>
+                </button>
+              </div>
             </motion.div>
           </div>
 
