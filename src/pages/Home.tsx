@@ -5,7 +5,7 @@ import {
   ArrowRight,
   Plus,
   Minus,
-  RotateCcw,
+  Play,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import SEO from '../seo';
@@ -111,25 +111,13 @@ function TypingPrompt() {
 
 export default function Home({ onNavigate }: HomeProps) {
   const [activeFaq, setActiveFaq] = useState<string | null>('faq-1');
-  const [heroStage, setHeroStage] = useState<'video' | 'text' | 'logo' | 'prompt' | 'showcase' | 'showcase2' | 'showcase3'>('text');
+  const [heroStage, setHeroStage] = useState<'text' | 'logo' | 'prompt' | 'showcase' | 'logoEnd' | 'done'>('text');
   const [showShowcase, setShowShowcase] = useState(false);
-  // Temporary dev replay controls (easy to remove when video animation is finalized)
-  const [devPhaseInput, setDevPhaseInput] = useState<number>(1);
   const [replayKey, setReplayKey] = useState(0);
 
-  const handleDevReplay = () => {
-    const phaseMap: Record<number, 'text' | 'logo' | 'prompt' | 'showcase' | 'showcase2' | 'showcase3'> = {
-      1: 'text',
-      2: 'logo',
-      3: 'prompt',
-      4: 'showcase',
-      5: 'showcase2',
-      6: 'showcase3',
-    };
-    const clamped = Math.max(1, Math.min(6, devPhaseInput || 1));
-    setDevPhaseInput(clamped);
-    setShowShowcase(clamped >= 4);
-    setHeroStage(phaseMap[clamped]);
+  const restartFromScratch = () => {
+    setShowShowcase(false);
+    setHeroStage('text');
     setReplayKey((k) => k + 1);
   };
 
@@ -142,6 +130,11 @@ export default function Home({ onNavigate }: HomeProps) {
     if (heroStage === 'logo') {
       // Advance to Phase 3 (sliding prompt box) once Phase 2 logo finishes exiting
       const timer = window.setTimeout(() => setHeroStage('prompt'), 5450);
+      return () => window.clearTimeout(timer);
+    }
+    if (heroStage === 'logoEnd') {
+      // After duplicate ending logo completes, show centered Replay/Play button
+      const timer = window.setTimeout(() => setHeroStage('done'), 5450);
       return () => window.clearTimeout(timer);
     }
   }, [heroStage, replayKey]);
@@ -367,11 +360,29 @@ export default function Home({ onNavigate }: HomeProps) {
 
                   {heroStage === 'logo' && <AnimatedLogoStage key={`logo-${replayKey}`} />}
 
-                  {(showShowcase || heroStage === 'showcase' || heroStage === 'showcase2' || heroStage === 'showcase3') && (
+                  {(showShowcase || heroStage === 'showcase') && (
                     <FeatureVideoStage
                       key={`showcase-${replayKey}`}
-                      initialPhase={heroStage === 'showcase3' ? 6 : heroStage === 'showcase2' ? 5 : 4}
+                      onComplete={() => {
+                        setShowShowcase(false);
+                        setHeroStage('logoEnd');
+                      }}
                     />
+                  )}
+
+                  {heroStage === 'logoEnd' && <AnimatedLogoStage key={`logo-end-${replayKey}`} />}
+
+                  {heroStage === 'done' && (
+                    <div className="absolute inset-0 bg-black flex items-center justify-center animate-fade-in">
+                      <button
+                        type="button"
+                        onClick={restartFromScratch}
+                        aria-label="Replay showcase from the beginning"
+                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#6419ff]/25 hover:bg-[#6419ff]/40 border border-[#a881fe]/55 flex items-center justify-center shadow-[0_0_40px_rgba(100,25,255,0.45)] transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+                      >
+                        <Play className="w-7 h-7 sm:w-8 sm:h-8 text-white fill-white ml-1" />
+                      </button>
+                    </div>
                   )}
 
                   {heroStage === 'prompt' && (
@@ -382,30 +393,6 @@ export default function Home({ onNavigate }: HomeProps) {
                     />
                   )}
                 </div>
-              </div>
-
-              {/* Temporary dev replay bar — remove once animation is finalized */}
-              <div className="mt-3 flex items-center justify-center gap-2 text-xs text-white/70">
-                <label htmlFor="dev-phase-input" className="font-medium">
-                  Phase
-                </label>
-                <input
-                  id="dev-phase-input"
-                  type="number"
-                  min={1}
-                  max={6}
-                  value={devPhaseInput}
-                  onChange={(e) => setDevPhaseInput(Number(e.target.value))}
-                  className="w-12 h-8 rounded-lg bg-white/[0.06] border border-white/[0.14] text-center text-white font-semibold focus:outline-none focus:border-[#a881fe]"
-                />
-                <button
-                  type="button"
-                  onClick={handleDevReplay}
-                  className="h-8 px-3 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] text-white font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Replay</span>
-                </button>
               </div>
             </motion.div>
           </div>

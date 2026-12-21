@@ -794,10 +794,48 @@ html.light .hover\:border-white\/\[0\.24\]:hover {
     reveal-char-exit 480ms cubic-bezier(0.4, 0, 0.2, 1) calc(2.35s + var(--char-index, 0) * 36ms) forwards;
 }
 
+/* Final headline exit: enter from air -> scale hugely (30x) past frame edges -> vanish instantly */
+@keyframes reveal-stage-zoom-out {
+
+  0%,
+  62% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  96% {
+    transform: scale(28.5);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(40);
+    opacity: 0;
+  }
+}
+
+.video-reveal-stage-zoom {
+  will-change: transform, opacity;
+  transform-origin: center center;
+  animation: reveal-stage-zoom-out 3.6s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+}
+
+.video-reveal-char-enter-only {
+  display: inline-block;
+  background: linear-gradient(180deg, #f7f4fc 0%, #dcd4ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  will-change: transform, filter, opacity;
+  animation: reveal-char-enter 640ms cubic-bezier(0.22, 1, 0.36, 1) calc(80ms + var(--char-index, 0) * 52ms) backwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   .video-reveal-char,
+  .video-reveal-char-enter-only,
   .video-reveal-stage,
+  .video-reveal-stage-zoom,
   .video-reveal-overlay {
     animation: none !important;
   }
@@ -1250,6 +1288,49 @@ html.light .hover\:border-white\/\[0\.24\]:hover {
     transform 1200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ================================================================
+   Phase 7: Third video (3.mp4) tilted bottom-to-top slide -> 1.5x center -> 90deg backward pullback
+   (on 200% layout box: scale 0.75 = 1.5x visual frame size)
+   ================================================================ */
+.phase7-video-card {
+  transform-style: preserve-3d;
+  will-change: transform, opacity, border-radius, box-shadow;
+}
+
+.phase7-video-card.is-p7-enter {
+  opacity: 0;
+  border: 0;
+  transform-origin: center center;
+  transform: translate(0%, 95%) scale(0.25) rotateX(16deg) rotateY(0deg) rotateZ(0deg);
+  border-radius: 32px;
+}
+
+.phase7-video-card.is-p7-center {
+  opacity: 1;
+  border: 0;
+  transform-origin: center center;
+  transform: translate(-7%, 0%) scale(0.75) rotateX(10deg) rotateY(0deg) rotateZ(0deg);
+  border-radius: 28px;
+  box-shadow:
+    0 32px 84px rgba(0, 0, 0, 0.78),
+    0 0 56px rgba(124, 48, 255, 0.22);
+  transition:
+    opacity 700ms ease-out,
+    transform 2600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.phase7-video-card.is-p7-pullback {
+  opacity: 0;
+  border: 0;
+  pointer-events: none;
+  transform-origin: center center;
+  transform: translateZ(-520px) scale(0.5) rotateX(90deg) rotateY(0deg) rotateZ(0deg);
+  border-radius: 28px;
+  transition:
+    opacity 1050ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 1150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   .phase4-video-card.is-enter,
@@ -1259,7 +1340,10 @@ html.light .hover\:border-white\/\[0\.24\]:hover {
   .phase4-video-card.is-exit,
   .phase5-video-card.is-p5-enter,
   .phase5-video-card.is-p5-zoom-tr,
-  .phase5-video-card.is-p5-exit {
+  .phase5-video-card.is-p5-exit,
+  .phase7-video-card.is-p7-enter,
+  .phase7-video-card.is-p7-center,
+  .phase7-video-card.is-p7-pullback {
     opacity: 1 !important;
     transform: scale(0.5) !important;
     transition: none !important;
