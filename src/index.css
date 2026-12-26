@@ -689,6 +689,11 @@ html.light button:has(> .bg-\[\#6419ff\]\/80) * {
   color: #ffffff;
 }
 
+html.light [aria-label="Replay showcase from the beginning"] svg {
+  color: #6419ff;
+  fill: #6419ff;
+}
+
 /* Light mode borders */
 html.light .border-white\/\[0\.08\],
 html.light .border-white\/\[0\.1\],
@@ -777,6 +782,11 @@ html.light .hover\:border-white\/\[0\.24\]:hover {
   animation: reveal-overlay-lifecycle 3.85s ease forwards;
 }
 
+html.light .hero-video-viewport,
+html.light .video-reveal-overlay {
+  background-color: #ffffff;
+}
+
 .video-reveal-stage {
   will-change: transform;
   animation: reveal-stage-lifecycle 3.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -792,6 +802,16 @@ html.light .hover\:border-white\/\[0\.24\]:hover {
   animation:
     reveal-char-enter 640ms cubic-bezier(0.22, 1, 0.36, 1) calc(80ms + var(--char-index, 0) * 52ms) backwards,
     reveal-char-exit 480ms cubic-bezier(0.4, 0, 0.2, 1) calc(2.35s + var(--char-index, 0) * 36ms) forwards;
+}
+
+html.light .video-reveal-char,
+html.light .video-reveal-char-enter-only,
+html.light .logo-wordmark-char {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: #000000;
+  color: #000000;
 }
 
 /* Final headline exit: enter from air -> scale hugely (30x) past frame edges -> vanish instantly */

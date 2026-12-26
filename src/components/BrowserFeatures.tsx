@@ -1,5 +1,24 @@
 import { useState, useRef } from 'react';
 import type React from 'react';
+
+function PictureImage({
+  src,
+  alt,
+  className,
+  ...rest
+}: React.ImgHTMLAttributes<HTMLImageElement> & { src: string }) {
+  const webpSrc = src
+    .replace('/Images/Ghost window dark.png', '/Images/Ghost-window-dark.webp')
+    .replace('/Images/Ghost window.png', '/Images/Ghost-window.webp')
+    .replace(/\.png$/i, '.webp');
+
+  return (
+    <picture>
+      <source srcSet={webpSrc} type="image/webp" />
+      <img src={src} alt={alt} className={className} {...rest} />
+    </picture>
+  );
+}
 import {
   EyeOff,
   Layers,
@@ -343,7 +362,7 @@ function InvisibleCompareSlider({
       className="relative flex-1 min-h-[260px] sm:min-h-[300px] w-full overflow-hidden rounded-tl-2xl border-t border-l border-white/[0.12] bg-black/50 shadow-[0_12px_32px_rgba(15,23,42,0.14)] select-none touch-none cursor-ew-resize group focus-visible:outline-2 focus-visible:outline-[#a881fe]"
     >
       {/* Base right image: what others see (1.5x scale, top-left pinned, bleeding off right & bottom) */}
-      <img
+      <PictureImage
         src={right}
         alt={rightAlt}
         draggable={false}
@@ -360,7 +379,7 @@ function InvisibleCompareSlider({
         }}
         className="absolute inset-0 pointer-events-none overflow-hidden"
       >
-        <img
+        <PictureImage
           src={left}
           alt={leftAlt}
           draggable={false}
@@ -605,13 +624,13 @@ export default function BrowserFeatures({ onNavigate, showHeaderCta = true }: Br
                         }}
                         className="relative flex-1 min-h-[260px] sm:min-h-[320px] w-full overflow-hidden"
                       >
-                        <img
+                        <PictureImage
                           src={feat.previewImage.dark}
                           alt={feat.previewImage.alt}
                           loading="lazy"
                           className="theme-img-dark absolute top-0 right-0 w-[108%] max-w-none h-auto block"
                         />
-                        <img
+                        <PictureImage
                           src={feat.previewImage.light}
                           alt={feat.previewImage.alt}
                           loading="lazy"
@@ -651,7 +670,7 @@ export default function BrowserFeatures({ onNavigate, showHeaderCta = true }: Br
                       </div>
 
                       <div className="relative flex-1 min-h-[220px] sm:min-h-[260px] w-full overflow-hidden">
-                        <img
+                        <PictureImage
                           src={feat.previewImage.dark}
                           alt={feat.previewImage.alt}
                           loading="lazy"
@@ -663,7 +682,7 @@ export default function BrowserFeatures({ onNavigate, showHeaderCta = true }: Br
                               'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 12%, #000 28%, #000 100%)',
                           }}
                         />
-                        <img
+                        <PictureImage
                           src={feat.previewImage.light}
                           alt={feat.previewImage.alt}
                           loading="lazy"
@@ -715,14 +734,14 @@ export default function BrowserFeatures({ onNavigate, showHeaderCta = true }: Br
                         }}
                         className="relative flex-1 min-h-[220px] sm:min-h-[250px] w-full overflow-hidden"
                       >
-                        <img
+                        <PictureImage
                           src={feat.previewImage.dark}
                           alt={feat.previewImage.alt}
                           loading="lazy"
                           className={`theme-img-dark absolute left-0 -bottom-[4%] ${feat.previewImage.darkHeightClass ?? 'h-[112%]'
                             } w-auto max-w-none block`}
                         />
-                        <img
+                        <PictureImage
                           src={feat.previewImage.light}
                           alt={feat.previewImage.alt}
                           loading="lazy"
@@ -761,13 +780,13 @@ export default function BrowserFeatures({ onNavigate, showHeaderCta = true }: Br
                       </div>
 
                       <div className="relative flex-1 min-h-[240px] sm:min-h-[270px] w-full overflow-hidden rounded-tl-2xl border-t border-l border-white/[0.12] bg-black/45 shadow-[0_12px_32px_rgba(15,23,42,0.14)]">
-                        <img
+                        <PictureImage
                           src={feat.previewImage.dark}
                           alt={feat.previewImage.alt}
                           loading="lazy"
                           className="theme-img-dark absolute top-0 left-0 w-[118%] max-w-none h-auto block"
                         />
-                        <img
+                        <PictureImage
                           src={feat.previewImage.light}
                           alt={feat.previewImage.alt}
                           loading="lazy"

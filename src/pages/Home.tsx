@@ -132,11 +132,6 @@ export default function Home({ onNavigate }: HomeProps) {
       const timer = window.setTimeout(() => setHeroStage('prompt'), 5450);
       return () => window.clearTimeout(timer);
     }
-    if (heroStage === 'logoEnd') {
-      // After duplicate ending logo completes, show centered Replay/Play button
-      const timer = window.setTimeout(() => setHeroStage('done'), 5450);
-      return () => window.clearTimeout(timer);
-    }
   }, [heroStage, replayKey]);
 
   return (
@@ -323,20 +318,6 @@ export default function Home({ onNavigate }: HomeProps) {
             >
               <div className="uizard-video-frame">
                 <div className="hero-video-viewport relative aspect-video w-full rounded-[16px] bg-black border border-white/[0.08] overflow-hidden">
-                  {/*
-                  VIDEO SLOT (temporarily disabled — change initial heroStage back to 'video' to re-enable):
-                  {heroStage === 'video' && (
-                    <video
-                      src="/invisurf-logo-animation.mp4"
-                      autoPlay
-                      muted
-                      playsInline
-                      onEnded={() => setHeroStage('text')}
-                      className="w-full h-full object-cover"
-                    />
-                  )}
-                */}
-
                   {heroStage === 'text' && (
                     <div
                       key={`text-${replayKey}`}
@@ -370,7 +351,18 @@ export default function Home({ onNavigate }: HomeProps) {
                     />
                   )}
 
-                  {heroStage === 'logoEnd' && <AnimatedLogoStage key={`logo-end-${replayKey}`} />}
+                  {heroStage === 'logoEnd' && (
+                    <video
+                      key={`logo-end-${replayKey}`}
+                      src="/invisurf-logo-animation.mp4"
+                      autoPlay
+                      muted
+                      playsInline
+                      onEnded={() => setHeroStage('done')}
+                      onError={() => setHeroStage('done')}
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                  )}
 
                   {heroStage === 'done' && (
                     <div className="absolute inset-0 bg-black flex items-center justify-center animate-fade-in">
