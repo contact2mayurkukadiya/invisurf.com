@@ -244,22 +244,8 @@ export default function Navigation({
           </nav>
         </div>
 
-        {/* Right: Secondary Links + Theme Toggle */}
-        <div className="hidden lg:flex items-center gap-5">
-          <a
-            href="/about"
-            onClick={(e) => handleAnchorClick(e, '/about')}
-            className="text-[15px] font-bold tracking-[-0.01em] text-white/85 hover:text-white transition-colors whitespace-nowrap cursor-pointer"
-          >
-            About
-          </a>
-          <a
-            href="/contact"
-            onClick={(e) => handleAnchorClick(e, '/contact')}
-            className="text-[15px] font-bold tracking-[-0.01em] text-white/85 hover:text-white transition-colors whitespace-nowrap cursor-pointer"
-          >
-            Contact
-          </a>
+        {/* Right: Theme Toggle */}
+        <div className="hidden lg:flex items-center">
           <button
             type="button"
             onClick={onToggleTheme}
