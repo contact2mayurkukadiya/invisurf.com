@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Menu, X, ChevronDown, Sun, Moon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import Logo from './Logo';
@@ -101,6 +101,30 @@ export default function Navigation({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mobileMenuOpen]);
 
   const handleMouseEnter = (id: string) => {
     if (closeTimerRef.current) {
@@ -129,7 +153,7 @@ export default function Navigation({
   };
 
   return (
-    <header className="fixed top-0 inset-x-0 z-50 w-full bg-black border-b border-white/[0.08] select-none">
+    <header ref={headerRef} className="fixed top-0 inset-x-0 z-50 w-full bg-black border-b border-white/[0.08] select-none">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-6">
         {/* Left: Brand + Primary Menus */}
         <div className="flex items-center gap-7 lg:gap-9">
@@ -279,7 +303,7 @@ export default function Navigation({
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             aria-label="Mobile Navigation"
-            className="lg:hidden bg-[#0a0a0d] border-b border-white/[0.1] px-4 pt-2 pb-5 space-y-1 shadow-2xl shadow-black/80"
+            className="lg:hidden bg-[#0a0a0d] border-b border-white/[0.1] px-4 pt-2 pb-5 space-y-1 shadow-[0_12px_32px_rgba(15,23,42,0.14)]"
           >
             {[
               { name: 'Home', path: '/' },

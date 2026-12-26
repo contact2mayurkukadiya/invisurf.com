@@ -65,7 +65,7 @@ export default function Download() {
       platform: 'macOS',
       fileName: 'InviSurf-mac-universal.dmg',
       size: 'Coming soon',
-      version: 'In development',
+      version: '',
       requirements: 'macOS 11.0 or newer (Apple M1–M4 & Intel)',
       steps: [
         'macOS installer (.dmg) is currently being finalized',
@@ -160,7 +160,7 @@ export default function Download() {
       <section className="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-8">
         <div className="uizard-card-dark p-6 sm:p-9">
           {/* OS Switcher */}
-          <div className="flex items-center justify-center gap-1.5 mb-8 p-1.5 rounded-xl bg-black border border-white/[0.1] w-fit mx-auto">
+          <div className="grid grid-cols-2 sm:flex items-center justify-center gap-1 sm:gap-1.5 mb-8 p-1.5 rounded-xl bg-black border border-white/[0.1] w-full sm:w-fit mx-auto">
             {(['windows', 'mac'] as const).map((os) => {
               const isActive = selectedOS === os;
               return (
@@ -172,7 +172,7 @@ export default function Download() {
                     setSelectedOS(os);
                   }}
                   aria-pressed={isActive}
-                  className={`relative flex items-center gap-2 px-5 py-2.5 rounded-lg font-bold text-[13px] transition-colors duration-150 cursor-pointer ${
+                  className={`relative flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 rounded-lg font-bold text-[12px] sm:text-[13px] whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                     isActive ? 'text-white' : 'text-white/60 hover:text-white'
                   }`}
                 >
@@ -184,9 +184,10 @@ export default function Download() {
                       aria-hidden="true"
                     />
                   )}
-                  <span className="relative z-10 flex items-center gap-2">
-                    {os === 'windows' ? <Monitor className="w-4 h-4" /> : <Apple className="w-4 h-4" />}
-                    <span>{os === 'windows' ? 'Windows (x64)' : 'macOS Universal'}</span>
+                  <span className="relative z-10 flex items-center gap-1.5 sm:gap-2">
+                    {os === 'windows' ? <Monitor className="w-4 h-4 flex-shrink-0" /> : <Apple className="w-4 h-4 flex-shrink-0" />}
+                    <span className="sm:hidden">{os === 'windows' ? 'Windows' : 'macOS'}</span>
+                    <span className="hidden sm:inline">{os === 'windows' ? 'Windows (x64)' : 'macOS Universal'}</span>
                   </span>
                 </button>
               );
@@ -206,8 +207,8 @@ export default function Download() {
                   </span>
                 )}
               </div>
-              <p className="text-xs text-white/65 tabular-nums">
-                <span className="font-mono text-white/90">{currentBuild.fileName}</span> ({currentBuild.size}) · {currentBuild.version}
+              <p className={`text-xs text-white/65 tabular-nums ${selectedOS === 'mac' ? 'hidden sm:block' : ''}`}>
+                <span className="font-mono text-white/90">{currentBuild.fileName}</span> ({currentBuild.size}){currentBuild.version && ` · ${currentBuild.version}`}
               </p>
               <p className="text-xs text-white/45">
                 Requires {currentBuild.requirements}
@@ -263,9 +264,9 @@ export default function Download() {
               {currentBuild.steps.map((step, index) => (
                 <li
                   key={step}
-                  className="bg-black/60 border border-white/[0.08] p-4 rounded-xl space-y-2"
+                  className="bg-black/60 border border-white/[0.08] p-4 rounded-xl flex items-start gap-3"
                 >
-                  <span className="w-6 h-6 rounded-full bg-[#6419ff]/25 border border-[#a881fe]/40 text-white text-xs font-bold font-mono tabular-nums flex items-center justify-center">
+                  <span className="w-6 h-6 rounded-full bg-[#6419ff]/25 border border-[#a881fe]/40 text-white text-xs font-bold font-mono tabular-nums flex items-center justify-center flex-shrink-0 mt-0.5">
                     {index + 1}
                   </span>
                   <p className="text-[13px] text-white/80 leading-relaxed">{step}</p>
@@ -388,16 +389,17 @@ export default function Download() {
                 <X className="w-4 h-4" />
               </button>
 
-              <div className="w-12 h-12 rounded-2xl bg-[#6419ff]/20 border border-[#a881fe]/40 flex items-center justify-center text-white">
-                <Apple className="w-6 h-6" />
-              </div>
-
-              <div className="space-y-2">
-                <h2 id="mac-modal-title" className="text-xl font-bold text-white tracking-[-0.02em]">
-                  InviSurf for macOS is launching soon
-                </h2>
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-3.5 pr-8">
+                  <div className="w-11 h-11 rounded-2xl bg-[#6419ff]/20 border border-[#a881fe]/40 flex items-center justify-center text-white flex-shrink-0">
+                    <Apple className="w-5 h-5" />
+                  </div>
+                  <h2 id="mac-modal-title" className="text-lg sm:text-xl font-bold text-white tracking-[-0.02em] leading-snug">
+                    Launching Soon
+                  </h2>
+                </div>
                 <p className="text-[14px] text-white/65 leading-relaxed">
-                  We are currently putting the finishing touches on our macOS universal build (.dmg). Leave your email below and we will let you know the moment it is ready.
+                  Leave your email below and we will let you know the moment it is ready.
                 </p>
               </div>
 

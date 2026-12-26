@@ -476,7 +476,7 @@ export default function BrowserFeatures({ onNavigate, showHeaderCta = true }: Br
     <section className="w-full py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative bg-black" id="features">
       {/* Centered Uizard Section Header */}
       <div className="text-center max-w-3xl mx-auto space-y-5 mb-12">
-        <h2 className="text-3xl sm:text-[2.65rem] font-bold tracking-[-0.03em] leading-[1.15] uizard-purple-heading">
+        <h2 className="text-[1.65rem] sm:text-[2.65rem] font-bold tracking-[-0.03em] leading-[1.15] uizard-purple-heading">
           Everything you need in a modern browser
         </h2>
 
@@ -489,7 +489,7 @@ export default function BrowserFeatures({ onNavigate, showHeaderCta = true }: Br
       <div
         role="tablist"
         aria-label="Filter browser features"
-        className="flex flex-wrap items-center justify-center gap-1.5 mb-12 p-1.5 rounded-xl bg-[#070709] border border-white/[0.1] w-fit mx-auto"
+        className="grid grid-cols-2 sm:inline-flex sm:items-center sm:justify-center gap-1 sm:gap-1.5 mb-12 p-1.5 rounded-xl bg-[#070709] border border-white/[0.1] w-full max-w-sm sm:max-w-none sm:w-fit mx-auto"
       >
         {FILTER_TABS.map((tab) => {
           const isActive = activeTab === tab.id;
@@ -506,7 +506,7 @@ export default function BrowserFeatures({ onNavigate, showHeaderCta = true }: Br
                 });
                 setActiveTab(tab.id);
               }}
-              className={`relative px-4 py-2 rounded-lg text-[13px] font-semibold transition-colors duration-150 cursor-pointer ${isActive ? 'text-white' : 'text-white/60 hover:text-white'
+              className={`relative px-2.5 sm:px-4 py-2 rounded-lg text-[12px] sm:text-[13px] font-semibold text-center whitespace-nowrap transition-colors duration-150 cursor-pointer ${isActive ? 'text-white' : 'text-white/60 hover:text-white'
                 }`}
             >
               {isActive && (
@@ -561,7 +561,7 @@ export default function BrowserFeatures({ onNavigate, showHeaderCta = true }: Br
                         >
                           <Icon className="w-5 h-5" strokeWidth={1.85} />
                         </div>
-                        <h3 className="text-[22px] sm:text-[24px] font-bold text-white tracking-[-0.02em] leading-[1.2]">
+                        <h3 className="text-[18px] sm:text-[22px] lg:text-[24px] font-bold text-white tracking-[-0.02em] leading-[1.25]">
                           {feat.title}
                         </h3>
                       </div>
@@ -589,7 +589,7 @@ export default function BrowserFeatures({ onNavigate, showHeaderCta = true }: Br
                               <Icon className="w-5 h-5" strokeWidth={1.85} />
                             </div>
                             <div className="flex flex-col min-w-0">
-                              <h3 className="text-[22px] sm:text-[24px] font-bold text-white tracking-[-0.02em] leading-[1.2]">
+                              <h3 className="text-[18px] sm:text-[22px] lg:text-[24px] font-bold text-white tracking-[-0.02em] leading-[1.25]">
                                 {feat.title}
                               </h3>
                               <p
@@ -652,7 +652,7 @@ export default function BrowserFeatures({ onNavigate, showHeaderCta = true }: Br
                             <Icon className="w-5 h-5" strokeWidth={1.85} />
                           </div>
                           <div className="flex flex-col min-w-0">
-                            <h3 className="text-[22px] sm:text-[24px] font-bold text-white tracking-[-0.02em] leading-[1.2]">
+                            <h3 className="text-[18px] sm:text-[22px] lg:text-[24px] font-bold text-white tracking-[-0.02em] leading-[1.25]">
                               {feat.title}
                             </h3>
                             <p
@@ -709,7 +709,7 @@ export default function BrowserFeatures({ onNavigate, showHeaderCta = true }: Br
                             <Icon className="w-5 h-5" strokeWidth={1.85} />
                           </div>
                           <div className="flex flex-col min-w-0">
-                            <h3 className="text-[22px] sm:text-[24px] font-bold text-white tracking-[-0.02em] leading-[1.2]">
+                            <h3 className="text-[18px] sm:text-[22px] lg:text-[24px] font-bold text-white tracking-[-0.02em] leading-[1.25]">
                               {feat.title}
                             </h3>
                             <p
@@ -763,7 +763,7 @@ export default function BrowserFeatures({ onNavigate, showHeaderCta = true }: Br
                             <Icon className="w-5 h-5" strokeWidth={1.85} />
                           </div>
                           <div className="flex flex-col min-w-0">
-                            <h3 className="text-[22px] sm:text-[24px] font-bold text-white tracking-[-0.02em] leading-[1.2]">
+                            <h3 className="text-[18px] sm:text-[22px] lg:text-[24px] font-bold text-white tracking-[-0.02em] leading-[1.25]">
                               {feat.title}
                             </h3>
                             <p
@@ -808,7 +808,7 @@ export default function BrowserFeatures({ onNavigate, showHeaderCta = true }: Br
                           <Icon className="w-5 h-5" strokeWidth={1.85} />
                         </div>
                         <div className="flex flex-col min-w-0">
-                          <h3 className="text-[22px] sm:text-[24px] font-bold text-white tracking-[-0.02em] leading-[1.2]">
+                          <h3 className="text-[18px] sm:text-[22px] lg:text-[24px] font-bold text-white tracking-[-0.02em] leading-[1.25]">
                             {feat.title}
                           </h3>
                           <p

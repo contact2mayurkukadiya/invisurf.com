@@ -102,7 +102,7 @@ function TypingPrompt() {
   }, [displayText, isDeleting, phraseIndex]);
 
   return (
-    <div className="flex-1 text-left py-2.5 sm:py-0 min-h-[26px] flex items-center text-[14px] sm:text-[15px] text-zinc-700 font-medium truncate select-none">
+    <div className="flex-none sm:flex-1 min-w-0 text-left h-[40px] sm:h-[26px] flex items-center text-[14px] sm:text-[15px] text-zinc-700 font-medium truncate select-none">
       <span>{displayText}</span>
       <span className="prompt-caret inline-block w-[2px] h-4 bg-[#6419ff] ml-0.5 flex-shrink-0" aria-hidden="true" />
     </div>
@@ -143,7 +143,7 @@ export default function Home({ onNavigate }: HomeProps) {
       />
 
       {/* HERO + VIDEO + COMPATIBILITY STRIP (Dark Purple Atmospheric Gradient) */}
-      <section className="uizard-hero-bg relative pt-20 sm:pt-24 pb-16 px-4 sm:px-6 lg:px-8 overflow-x-clip">
+      <section className="uizard-hero-bg relative pt-16 sm:pt-24 pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden">
         <div className="max-w-5xl mx-auto text-center relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -151,7 +151,7 @@ export default function Home({ onNavigate }: HomeProps) {
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="relative z-10 space-y-6"
           >
-            <h1 className="font-display text-[2.75rem] sm:text-[4rem] lg:text-[4.5rem] font-medium tracking-[-0.025em] leading-[1.03] uizard-hero-heading">
+            <h1 className="font-display text-[2.15rem] sm:text-[3.75rem] lg:text-[4.5rem] font-medium tracking-[-0.025em] leading-[1.06] sm:leading-[1.03] uizard-hero-heading">
               Browse invisibly.
               <br />
               Share fearlessly.

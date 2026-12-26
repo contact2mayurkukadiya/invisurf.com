@@ -103,10 +103,12 @@ export default function About() {
                 key={item.title}
                 className={`${item.purple ? 'uizard-card-purple' : 'uizard-card-dark'} p-6 space-y-3`}
               >
-                <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white">
-                  <Icon className="w-4 h-4" strokeWidth={1.9} />
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#6419ff]/15 border border-[#a881fe]/30 flex items-center justify-center text-[#c7afff] flex-shrink-0">
+                    <Icon className="w-4 h-4" strokeWidth={1.9} />
+                  </div>
+                  <h3 className="text-white font-bold text-[15px] leading-snug">{item.title}</h3>
                 </div>
-                <h3 className="text-white font-bold text-[15px]">{item.title}</h3>
                 <p className="text-[13px] text-white/65 leading-relaxed">{item.body}</p>
               </div>
             );
