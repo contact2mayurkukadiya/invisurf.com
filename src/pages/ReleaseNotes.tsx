@@ -33,11 +33,11 @@ export default function ReleaseNotes() {
       <section className="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
         <div className="relative">
           <div
-            className="hidden md:block absolute left-1/2 top-4 bottom-8 -translate-x-1/2 w-px bg-white/[0.12]"
+            className="hidden md:block absolute left-1/2 top-4 bottom-8 -translate-x-1/2 w-px bg-[#a881fe]/45"
             aria-hidden="true"
           />
           <div
-            className="md:hidden absolute left-4 top-4 bottom-8 w-px bg-white/[0.12]"
+            className="md:hidden absolute left-4 top-4 bottom-8 w-px bg-[#a881fe]/45"
             aria-hidden="true"
           />
 
@@ -60,7 +60,7 @@ export default function ReleaseNotes() {
                       className={`w-3 h-3 rounded-full ${
                         isLatest
                           ? 'bg-[#a881fe] ring-4 ring-[#6419ff]/35'
-                          : 'bg-white/40 ring-4 ring-black'
+                          : 'bg-[#a881fe]/60 ring-4 ring-black'
                       }`}
                     />
                   </div>

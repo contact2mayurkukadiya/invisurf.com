@@ -714,6 +714,10 @@ html.light .uizard-card-purple .bg-white\/10 {
   color: #6419ff;
 }
 
+html.light .ring-black {
+  --tw-ring-color: #f8f9fc;
+}
+
 /* Light mode borders */
 html.light .border-white\/\[0\.08\],
 html.light .border-white\/\[0\.1\],

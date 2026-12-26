@@ -473,7 +473,7 @@ export default function BrowserFeatures({ onNavigate, showHeaderCta = true }: Br
       : BENTO_FEATURES.filter((f) => f.category === activeTab || (activeTab === 'flagship' && f.isStar));
 
   return (
-    <section className="w-full py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative bg-black" id="features">
+    <section className="w-full py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative" id="features">
       {/* Centered Uizard Section Header */}
       <div className="text-center max-w-3xl mx-auto space-y-5 mb-12">
         <h2 className="text-[1.65rem] sm:text-[2.65rem] font-bold tracking-[-0.03em] leading-[1.15] uizard-purple-heading">
@@ -489,7 +489,7 @@ export default function BrowserFeatures({ onNavigate, showHeaderCta = true }: Br
       <div
         role="tablist"
         aria-label="Filter browser features"
-        className="grid grid-cols-2 sm:inline-flex sm:items-center sm:justify-center gap-1 sm:gap-1.5 mb-12 p-1.5 rounded-xl bg-[#070709] border border-white/[0.1] w-full max-w-sm sm:max-w-none sm:w-fit mx-auto"
+        className="grid grid-cols-2 sm:flex sm:items-center sm:justify-center gap-1 sm:gap-1.5 mb-12 p-1.5 rounded-xl bg-[#070709] border border-white/[0.1] w-full max-w-sm sm:max-w-none sm:w-fit mx-auto"
       >
         {FILTER_TABS.map((tab) => {
           const isActive = activeTab === tab.id;
