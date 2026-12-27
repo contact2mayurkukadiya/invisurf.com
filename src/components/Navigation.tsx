@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Menu, X, ChevronDown, Sun, Moon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import Logo from './Logo';
+import LottieAnimation from './LottieAnimation';
 import type { ThemeMode } from '../App';
 
 interface NavigationProps {
@@ -15,12 +16,15 @@ interface DropdownItem {
   title: string;
   subtitle: string;
   path: string;
+  lottieSrc?: string;
+  frameClass?: string;
 }
 
 interface NavMenu {
   id: string;
   label: string;
   accent?: boolean;
+  layout?: 'list' | 'showcase';
   path?: string;
   items?: DropdownItem[];
 }
@@ -51,21 +55,21 @@ const LEFT_MENUS: NavMenu[] = [
     id: 'privacy',
     label: 'Stealth Mode',
     accent: true,
+    layout: 'showcase',
     items: [
       {
         title: 'Screen Share Protection',
         subtitle: 'Stay hidden from Zoom, Teams, Meet & OBS Studio',
         path: '/features',
+        lottieSrc: '/animations/lottie-animation-3.json',
+        frameClass: 'from-[#6419ff]/25 via-[#2a1659]/40 to-[#0e0e14]',
       },
       {
         title: 'Ghost Windows',
         subtitle: 'Float always on top without stealing typing focus',
         path: '/features',
-      },
-      {
-        title: 'Privacy Policy',
-        subtitle: 'Zero telemetry and 100% local device storage',
-        path: '/privacy',
+        lottieSrc: '/animations/lottie-animation-2.json',
+        frameClass: 'from-[#3b82f6]/20 via-[#1a2242]/40 to-[#0e0e14]',
       },
     ],
   },
@@ -82,6 +86,11 @@ const LEFT_MENUS: NavMenu[] = [
         title: 'Contact Support',
         subtitle: 'Questions about trials, compatibility, or teams',
         path: '/contact',
+      },
+      {
+        title: 'Privacy Policy',
+        subtitle: 'Zero telemetry and 100% local device storage',
+        path: '/privacy',
       },
     ],
   },
@@ -104,17 +113,19 @@ export default function Navigation({
   const headerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (!mobileMenuOpen) return;
+    if (!mobileMenuOpen && !openDropdown) return;
 
     const handlePointerDown = (e: PointerEvent) => {
       if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
         setMobileMenuOpen(false);
+        setOpenDropdown(null);
       }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMobileMenuOpen(false);
+        setOpenDropdown(null);
       }
     };
 
@@ -124,7 +135,7 @@ export default function Navigation({
       document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [mobileMenuOpen]);
+  }, [mobileMenuOpen, openDropdown]);
 
   const handleMouseEnter = (id: string) => {
     if (closeTimerRef.current) {
@@ -164,12 +175,7 @@ export default function Navigation({
             id="brand_logo"
             aria-label="InviSurf Home"
           >
-            <div
-              className={`w-8 h-8 rounded-[7px] flex items-center justify-center overflow-hidden flex-shrink-0 ${theme === 'light' ? 'ring-1 ring-black/10 shadow-sm' : 'shadow-sm'
-                }`}
-            >
-              <Logo size={32} theme={theme} />
-            </div>
+            <Logo size={40} theme={theme} />
             <span className="font-display text-white font-semibold text-xl tracking-[-0.02em] leading-none">
               InviSurf
             </span>
@@ -180,6 +186,7 @@ export default function Navigation({
               const hasItems = Boolean(menu.items?.length);
               const isOpen = openDropdown === menu.id;
               const isActive = menu.path === currentPath;
+              const isShowcase = menu.layout === 'showcase';
 
               return (
                 <div
@@ -187,6 +194,11 @@ export default function Navigation({
                   className="relative"
                   onMouseEnter={() => hasItems && handleMouseEnter(menu.id)}
                   onMouseLeave={() => hasItems && handleMouseLeave()}
+                  onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                      setOpenDropdown((prev) => (prev === menu.id ? null : prev));
+                    }
+                  }}
                 >
                   <button
                     type="button"
@@ -194,9 +206,11 @@ export default function Navigation({
                     aria-expanded={hasItems ? isOpen : undefined}
                     aria-current={isActive ? 'page' : undefined}
                     className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[15px] font-bold tracking-[-0.01em] whitespace-nowrap transition-colors duration-150 cursor-pointer ${menu.accent
-                      ? 'text-[#a881fe] hover:text-[#c7afff]'
+                      ? isOpen
+                        ? 'bg-[#a881fe]/15 text-[#c7afff]'
+                        : 'text-[#a881fe] hover:text-[#c7afff]'
                       : isActive || isOpen
-                        ? 'text-white'
+                        ? 'text-white bg-white/[0.06]'
                         : 'text-white/90 hover:text-white'
                       }`}
                   >
@@ -216,24 +230,76 @@ export default function Navigation({
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 4, scale: 0.98 }}
                         transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                        className="absolute left-0 top-full pt-2 w-[290px] z-50"
+                        className={`absolute top-full pt-3 z-50 ${
+                          isShowcase
+                            ? 'left-1/2 -translate-x-1/2 w-[500px]'
+                            : 'left-0 w-[290px]'
+                        }`}
                       >
-                        <div className="bg-[#0e0e11] border border-white/[0.11] rounded-xl p-2 shadow-[0_12px_32px_rgba(15,23,42,0.14)]">
-                          {menu.items!.map((item) => (
-                            <a
-                              key={item.title}
-                              href={item.path}
-                              onClick={(e) => handleAnchorClick(e, item.path)}
-                              className="w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-white/[0.06] transition-colors duration-150 cursor-pointer block group"
-                            >
-                              <span className="block text-[14px] font-bold text-white group-hover:text-[#c7afff] transition-colors">
-                                {item.title}
-                              </span>
-                              <span className="block text-[12px] text-white/55 mt-0.5 leading-snug">
-                                {item.subtitle}
-                              </span>
-                            </a>
-                          ))}
+                        <div className="relative bg-[#0e0e11] border border-white/[0.11] rounded-2xl p-3 shadow-[0_18px_48px_rgba(0,0,0,0.55)]">
+                          {isShowcase && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 bg-[#0e0e11] border-l border-t border-white/[0.11]"
+                            />
+                          )}
+
+                          {isShowcase ? (
+                            <div className="grid grid-cols-2 gap-3">
+                              {menu.items!.map((item) => (
+                                <a
+                                  key={item.title}
+                                  href={item.path}
+                                  onClick={(e) => handleAnchorClick(e, item.path)}
+                                  className="group rounded-xl p-2.5 hover:bg-white/[0.05] transition-colors duration-150 cursor-pointer block text-left"
+                                >
+                                  <div
+                                    className={`w-full aspect-[16/10] rounded-xl overflow-hidden flex items-center justify-center mb-3 transition-colors border ${
+                                      theme === 'light'
+                                        ? 'bg-white border-black/[0.08] group-hover:border-[#6419ff]/35'
+                                        : `bg-gradient-to-br ${
+                                            item.frameClass ?? 'from-white/10 to-white/5'
+                                          } border-white/[0.08] group-hover:border-[#a881fe]/40`
+                                    }`}
+                                  >
+                                    {item.lottieSrc && (
+                                      <LottieAnimation
+                                        src={item.lottieSrc}
+                                        loop={true}
+                                        autoplay={true}
+                                        preserveAspectRatio="xMidYMid slice"
+                                        className="w-full h-full"
+                                      />
+                                    )}
+                                  </div>
+                                  <span className="block text-[14px] font-bold text-white group-hover:text-[#c7afff] transition-colors">
+                                    {item.title}
+                                  </span>
+                                  <span className="block text-[12px] text-white/55 mt-1 leading-snug">
+                                    {item.subtitle}
+                                  </span>
+                                </a>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="space-y-0.5">
+                              {menu.items!.map((item) => (
+                                <a
+                                  key={item.title}
+                                  href={item.path}
+                                  onClick={(e) => handleAnchorClick(e, item.path)}
+                                  className="w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-white/[0.06] transition-colors duration-150 cursor-pointer block group"
+                                >
+                                  <span className="block text-[14px] font-bold text-white group-hover:text-[#c7afff] transition-colors">
+                                    {item.title}
+                                  </span>
+                                  <span className="block text-[12px] text-white/55 mt-0.5 leading-snug">
+                                    {item.subtitle}
+                                  </span>
+                                </a>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       </motion.div>
                     )}

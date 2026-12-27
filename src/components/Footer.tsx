@@ -174,7 +174,7 @@ export default function Footer({ onNavigate }: FooterProps) {
         {/* Bottom Copyright Divider */}
         <div className="pt-8 border-t border-white/[0.1] text-center">
           <p className="text-[13px] text-white/45 tabular-nums">
-            © {new Date().getFullYear()} InviSurf. All rights reserved. Free Trial &amp; Evaluation Portal.
+            © {new Date().getFullYear()} InviSurf. All rights reserved.
           </p>
         </div>
       </div>
