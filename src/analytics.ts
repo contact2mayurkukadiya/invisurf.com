@@ -17,8 +17,20 @@ const firedScrollDepths = new Set<number>();
 
 const SCROLL_MILESTONES = [25, 50, 75, 90, 100];
 
+const LOCALHOST_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]', '0.0.0.0']);
+
+function isLocalhost(): boolean {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname.toLowerCase();
+  return LOCALHOST_HOSTS.has(host) || host.endsWith('.localhost');
+}
+
 export function isAnalyticsEnabled(): boolean {
-  return typeof window !== 'undefined' && (Boolean(GTM_ID) || Boolean(MEASUREMENT_ID));
+  return (
+    typeof window !== 'undefined' &&
+    !isLocalhost() &&
+    (Boolean(GTM_ID) || Boolean(MEASUREMENT_ID))
+  );
 }
 
 /**
@@ -27,7 +39,7 @@ export function isAnalyticsEnabled(): boolean {
  * gtag('config', ...) forwards directly to GA4 without loading duplicate scripts.
  */
 export function initAnalytics(): () => void {
-  if (typeof window === 'undefined' || initialized) {
+  if (!isAnalyticsEnabled() || initialized) {
     return () => {};
   }
 
@@ -138,7 +150,7 @@ function flushEngagementEvent() {
 }
 
 export function trackPageView(path: string, title?: string) {
-  if (typeof window === 'undefined') return;
+  if (!isAnalyticsEnabled()) return;
 
   if (path !== currentPagePath) {
     flushEngagementEvent();
@@ -155,7 +167,7 @@ export function trackPageView(path: string, title?: string) {
 }
 
 export function trackEvent(eventName: string, params: Record<string, unknown> = {}) {
-  if (typeof window === 'undefined') return;
+  if (!isAnalyticsEnabled()) return;
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ event: eventName, ...params });
   if (MEASUREMENT_ID && typeof window.gtag === 'function') {

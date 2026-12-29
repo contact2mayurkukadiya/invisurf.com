@@ -21,20 +21,43 @@
         } catch (e) {}
       })();
     </script>
-    <!-- Google Tag Manager / Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NZX3G886"></script>
+    <!-- Google Tag Manager / Google Analytics & Microsoft Clarity (disabled on localhost) -->
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-    </script>
-    <!-- Microsoft Clarity -->
-    <script type="text/javascript">
-      (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-      })(window, document, "clarity", "script", "zz28f8zo5e");
+      (function () {
+        var h = window.location.hostname;
+        var isLocal =
+          h === 'localhost' ||
+          h === '127.0.0.1' ||
+          h === '::1' ||
+          h === '[::1]' ||
+          h === '0.0.0.0' ||
+          h.slice(-10) === '.localhost';
+        if (isLocal) return;
+
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () {
+          window.dataLayer.push(arguments);
+        };
+        window.gtag('js', new Date());
+
+        var gtm = document.createElement('script');
+        gtm.async = true;
+        gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NZX3G886';
+        document.head.appendChild(gtm);
+
+        (function (c, l, a, r, i, t, y) {
+          c[a] =
+            c[a] ||
+            function () {
+              (c[a].q = c[a].q || []).push(arguments);
+            };
+          t = l.createElement(r);
+          t.async = 1;
+          t.src = 'https://www.clarity.ms/tag/' + i;
+          y = l.getElementsByTagName(r)[0];
+          y.parentNode.insertBefore(t, y);
+        })(window, document, 'clarity', 'script', 'zz28f8zo5e');
+      })();
     </script>
     <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
     <link
@@ -90,7 +113,7 @@
       html.light .app-loader-spinner {
         border-color: rgba(100, 25, 255, 0.16);
         border-top-color: #6419ff;
-        box-shadow: 0 0 18px rgba(100, 25, 255, 0.14);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
       }
       .app-loader-label {
         font-size: 13px;
