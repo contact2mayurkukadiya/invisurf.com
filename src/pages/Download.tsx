@@ -7,9 +7,8 @@ import {
   Monitor,
   Bell,
   CheckCircle2,
-  X,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import SEO from '../seo';
 import { trackEvent } from '../analytics';
 import { submitNotifySubscription } from '../lib/notifyClient';
@@ -17,34 +16,22 @@ import { submitNotifySubscription } from '../lib/notifyClient';
 const WINDOWS_INSTALLER_URL =
   'https://github.com/contact2mayurkukadiya/invisurf.com/releases/download/w_v1.0.0/InviSurf.Setup.1.0.0.exe';
 const WINDOWS_INSTALLER_FILENAME = 'InviSurf.Setup.1.0.0.exe';
+const MAC_INSTALLER_URL =
+  'https://github.com/contact2mayurkukadiya/invisurf.com/releases/download/w_v1.0.0/InviSurf-1.0.0-arm64.dmg';
+const MAC_INSTALLER_FILENAME = 'InviSurf-1.0.0-arm64.dmg';
 
 export default function Download() {
   const [selectedOS, setSelectedOS] = useState<'windows' | 'mac'>('windows');
   const [downloadStarted, setDownloadStarted] = useState<string | null>(null);
-  const [showMacModal, setShowMacModal] = useState(false);
   const [notifyEmail, setNotifyEmail] = useState('');
   const [notifyLoading, setNotifyLoading] = useState(false);
   const [notifySubmitted, setNotifySubmitted] = useState<string | null>(null);
   const [notifyError, setNotifyError] = useState<string | null>(null);
-  const [macNotifyEmail, setMacNotifyEmail] = useState('');
-  const [macNotifyLoading, setMacNotifyLoading] = useState(false);
-  const [macNotifySubmitted, setMacNotifySubmitted] = useState<string | null>(null);
-  const [macNotifyError, setMacNotifyError] = useState<string | null>(null);
 
   useEffect(() => {
     const ua = window.navigator.userAgent.toLowerCase();
     setSelectedOS(ua.includes('mac') ? 'mac' : 'windows');
   }, []);
-
-  // Close macOS modal on Escape key
-  useEffect(() => {
-    if (!showMacModal) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowMacModal(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showMacModal]);
 
   const builds = {
     windows: {
@@ -61,43 +48,39 @@ export default function Download() {
       ],
     },
     mac: {
-      title: 'macOS Universal (Apple Silicon & Intel)',
+      title: 'macOS (Apple Silicon)',
       platform: 'macOS',
-      fileName: 'InviSurf-mac-universal.dmg',
-      size: 'Coming soon',
-      version: '',
-      requirements: 'macOS 11.0 or newer (Apple M1–M4 & Intel)',
+      fileName: MAC_INSTALLER_FILENAME,
+      size: '123 MB',
+      version: 'v1.0.0-trial',
+      requirements: 'macOS 11.0 or newer (Apple M1–M4)',
       steps: [
-        'macOS installer (.dmg) is currently being finalized',
-        'Leave your email to get notified as soon as it launches',
-        'Windows users can download and try InviSurf right away',
+        'Download and open the InviSurf .dmg disk image',
+        'Drag InviSurf into your Applications folder',
+        'Open InviSurf from Applications to enjoy invisible browsing and Ghost Windows',
       ],
     },
   };
 
   const handleTriggerDownload = (os: 'windows' | 'mac') => {
-    if (os === 'mac') {
-      trackEvent('mac_modal_open', { page_path: '/download' });
-      trackEvent('download_click', { os: 'mac', status: 'coming_soon' });
-      setShowMacModal(true);
-      return;
-    }
+    const url = os === 'mac' ? MAC_INSTALLER_URL : WINDOWS_INSTALLER_URL;
+    const fileName = os === 'mac' ? MAC_INSTALLER_FILENAME : WINDOWS_INSTALLER_FILENAME;
 
     trackEvent('download_click', {
-      os: 'windows',
-      file_name: WINDOWS_INSTALLER_FILENAME,
+      os,
+      file_name: fileName,
       version: 'v1.0.0-trial',
     });
 
     const link = document.createElement('a');
-    link.href = WINDOWS_INSTALLER_URL;
+    link.href = url;
     link.rel = 'noopener noreferrer';
-    link.download = WINDOWS_INSTALLER_FILENAME;
+    link.download = fileName;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
 
-    setDownloadStarted(WINDOWS_INSTALLER_FILENAME);
+    setDownloadStarted(fileName);
   };
 
   const submitNotification = (
@@ -122,21 +105,6 @@ export default function Download() {
     }
   };
 
-  const handleMacNotifySubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!macNotifyEmail || macNotifyLoading) return;
-    setMacNotifyLoading(true);
-    setMacNotifyError(null);
-    const result = await submitNotification(macNotifyEmail, 'mac_launch');
-    setMacNotifyLoading(false);
-    if (result.ok) {
-      setMacNotifySubmitted(result.message);
-      setMacNotifyEmail('');
-    } else {
-      setMacNotifyError(result.message);
-    }
-  };
-
   const currentBuild = builds[selectedOS];
 
   return (
@@ -152,7 +120,7 @@ export default function Download() {
             Download InviSurf Trial
           </h1>
           <p className="text-white/70 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-            Get the free evaluation version with full screen-sharing invisibility enabled on Windows. macOS build is launching soon.
+            Get the free evaluation version with full screen-sharing invisibility enabled on Windows and macOS.
           </p>
         </div>
       </section>
@@ -187,7 +155,7 @@ export default function Download() {
                   <span className="relative z-10 flex items-center gap-1.5 sm:gap-2">
                     {os === 'windows' ? <Monitor className="w-4 h-4 flex-shrink-0" /> : <Apple className="w-4 h-4 flex-shrink-0" />}
                     <span className="sm:hidden">{os === 'windows' ? 'Windows' : 'macOS'}</span>
-                    <span className="hidden sm:inline">{os === 'windows' ? 'Windows (x64)' : 'macOS Universal'}</span>
+                    <span className="hidden sm:inline">{os === 'windows' ? 'Windows (x64)' : 'macOS (Apple Silicon)'}</span>
                   </span>
                 </button>
               );
@@ -201,13 +169,8 @@ export default function Download() {
                 <h2 className="text-xl sm:text-2xl font-bold text-white tracking-[-0.02em]">
                   {currentBuild.title}
                 </h2>
-                {selectedOS === 'mac' && (
-                  <span className="text-[11px] font-bold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-[#6419ff]/25 border border-[#a881fe]/40 text-[#d8c7ff]">
-                    Launching soon
-                  </span>
-                )}
               </div>
-              <p className={`text-xs text-white/65 tabular-nums ${selectedOS === 'mac' ? 'hidden sm:block' : ''}`}>
+              <p className="text-xs text-white/65 tabular-nums">
                 <span className="font-mono text-white/90">{currentBuild.fileName}</span> ({currentBuild.size}){currentBuild.version && ` · ${currentBuild.version}`}
               </p>
               <p className="text-xs text-white/45">
@@ -238,14 +201,14 @@ export default function Download() {
                 <Shield className="w-3.5 h-3.5 text-[#61b1ff]" />
                 <span>
                   {selectedOS === 'mac'
-                    ? 'macOS build coming soon'
+                    ? 'Signed & notarized · Zero telemetry'
                     : 'Zero telemetry'}
                 </span>
               </span>
             </div>
           </div>
 
-          {downloadStarted && selectedOS === 'windows' && (
+          {downloadStarted && (
             <div className="mt-5 p-4 bg-[#1e90ff]/10 border border-[#61b1ff]/30 rounded-xl flex items-center gap-3 text-white/90 text-xs animate-fade-in">
               <CheckCircle className="w-4 h-4 flex-shrink-0 text-[#61b1ff]" />
               <div>
@@ -258,7 +221,7 @@ export default function Download() {
           {/* Installation Steps */}
           <div className="mt-9 pt-7 border-t border-white/[0.1]">
             <h3 className="text-xs font-bold uppercase tracking-wider text-white/55 mb-4">
-              {selectedOS === 'mac' ? 'macOS Availability' : 'Quick install (Windows)'}
+              {selectedOS === 'mac' ? 'Quick install (macOS)' : 'Quick install (Windows)'}
             </h3>
             <ol className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {currentBuild.steps.map((step, index) => (
@@ -357,96 +320,6 @@ export default function Download() {
           </div>
         </div>
       </section>
-
-      {/* Gentle macOS Coming Soon Popup */}
-      <AnimatePresence>
-        {showMacModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="mac-modal-title"
-            onClick={() => setShowMacModal(false)}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 8 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md bg-[#0b0b0f] border border-white/[0.14] rounded-2xl p-6 sm:p-7 shadow-2xl shadow-black/90 relative space-y-5"
-            >
-              <button
-                type="button"
-                onClick={() => setShowMacModal(false)}
-                aria-label="Close dialog"
-                className="absolute top-4 right-4 p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-
-              <div className="space-y-2.5">
-                <div className="flex items-center gap-3.5 pr-8">
-                  <div className="w-11 h-11 rounded-2xl bg-[#6419ff]/20 border border-[#a881fe]/40 flex items-center justify-center text-white flex-shrink-0">
-                    <Apple className="w-5 h-5" />
-                  </div>
-                  <h2 id="mac-modal-title" className="text-lg sm:text-xl font-bold text-white tracking-[-0.02em] leading-snug">
-                    Launching Soon
-                  </h2>
-                </div>
-                <p className="text-[14px] text-white/65 leading-relaxed">
-                  Leave your email below and we will let you know the moment it is ready.
-                </p>
-              </div>
-
-              {macNotifySubmitted ? (
-                <div className="p-3.5 rounded-xl bg-[#1e90ff]/10 border border-[#61b1ff]/30 text-[13px] text-white flex items-center gap-2.5 animate-fade-in">
-                  <CheckCircle className="w-4 h-4 text-[#61b1ff] flex-shrink-0" />
-                  <span>{macNotifySubmitted}</span>
-                </div>
-              ) : (
-                <form onSubmit={handleMacNotifySubmit} className="space-y-3">
-                  <input
-                    type="email"
-                    required
-                    value={macNotifyEmail}
-                    onChange={(e) => setMacNotifyEmail(e.target.value)}
-                    placeholder="you@company.com"
-                    aria-label="Email address for macOS launch notification"
-                    className="w-full bg-black border border-white/[0.14] focus:border-[#a881fe] rounded-xl px-3.5 py-2.5 text-[14px] text-white placeholder:text-white/35 focus:outline-none transition-colors"
-                  />
-                  {macNotifyError && (
-                    <p className="text-xs text-red-300" role="alert">
-                      {macNotifyError}
-                    </p>
-                  )}
-                  <div className="flex items-center gap-2.5">
-                    <button
-                      type="submit"
-                      disabled={macNotifyLoading}
-                      className="btn-uizard-purple flex-1 h-[42px] rounded-[9px] text-[14px]"
-                    >
-                      <Bell className="w-4 h-4" />
-                      <span>{macNotifyLoading ? 'Saving…' : 'Notify Me'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowMacModal(false)}
-                      className="h-[42px] px-4 rounded-[9px] bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-white text-[14px] font-semibold transition-colors cursor-pointer"
-                    >
-                      Close
-                    </button>
-                  </div>
-                </form>
-              )}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
