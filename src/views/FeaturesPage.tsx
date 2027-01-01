@@ -1,3 +1,5 @@
+'use client';
+
 import SEO from '../seo';
 import BrowserFeatures from '../components/BrowserFeatures';
 

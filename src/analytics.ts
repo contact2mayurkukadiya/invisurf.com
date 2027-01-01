@@ -1,5 +1,3 @@
-/// <reference types="vite/client" />
-
 declare global {
   interface Window {
     dataLayer?: unknown[];
@@ -7,7 +5,7 @@ declare global {
   }
 }
 
-const MEASUREMENT_ID = (import.meta.env.VITE_GA_MEASUREMENT_ID || '').trim();
+const MEASUREMENT_ID = (process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || '').trim();
 const GTM_ID = 'GTM-NZX3G886';
 
 let initialized = false;
@@ -35,7 +33,7 @@ export function isAnalyticsEnabled(): boolean {
 
 /**
  * Wires up delegated micro-interaction tracking to window.dataLayer / window.gtag.
- * GTM (GTM-NZX3G886) is loaded in index.html; if VITE_GA_MEASUREMENT_ID is also set,
+ * GTM (GTM-NZX3G886) is loaded in layout; if NEXT_PUBLIC_GA_MEASUREMENT_ID is also set,
  * gtag('config', ...) forwards directly to GA4 without loading duplicate scripts.
  */
 export function initAnalytics(): () => void {

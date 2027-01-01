@@ -1,3 +1,5 @@
+'use client';
+
 import { Shield, HeartHandshake, EyeOff, Lock, Layers } from 'lucide-react';
 import { motion } from 'motion/react';
 import SEO from '../seo';

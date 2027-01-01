@@ -1,4 +1,7 @@
+'use client';
+
 import React, { useState } from 'react';
+import { apiUrl } from '../lib/api';
 import { Mail, CheckCircle, Send, Lock, Copy, Check, AlertCircle } from 'lucide-react';
 import SEO from '../seo';
 import { trackEvent } from '../analytics';
@@ -28,7 +31,7 @@ export default function Contact({ onAddContact }: ContactProps) {
     setErrorMessage(null);
 
     try {
-      const response = await fetch('/api/contact', {
+      const response = await fetch(apiUrl('/api/contact'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

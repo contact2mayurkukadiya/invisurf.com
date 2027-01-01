@@ -1,3 +1,5 @@
+'use client';
+
 import { Shield, CheckCircle2, Mail } from 'lucide-react';
 import SEO from '../seo';
 

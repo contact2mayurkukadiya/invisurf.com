@@ -1,3 +1,5 @@
+'use client';
+
 import { Calendar, CheckCircle2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import SEO from '../seo';

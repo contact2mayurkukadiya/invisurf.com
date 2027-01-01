@@ -1,4 +1,5 @@
 import { trackEvent } from '../analytics';
+import { apiUrl } from './api';
 
 export type NotifyTopic = 'mac_launch' | 'full_version' | 'release_alerts';
 
@@ -19,7 +20,7 @@ async function postNotify(
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
-    return await fetch('/api/notify', {
+    return await fetch(apiUrl('/api/notify'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

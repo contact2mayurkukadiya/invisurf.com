@@ -1,9 +1,11 @@
+'use client';
+
 import React, { useState, useRef, useEffect } from 'react';
 import { Menu, X, ChevronDown, Sun, Moon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import Logo from './Logo';
 import LottieAnimation from './LottieAnimation';
-import type { ThemeMode } from '../App';
+import type { ThemeMode } from './SiteShell';
 
 interface NavigationProps {
   currentPath: string;
