@@ -55,7 +55,7 @@ const LEFT_MENUS: NavMenu[] = [
   },
   {
     id: 'privacy',
-    label: 'Stealth Mode',
+    label: 'Features',
     accent: true,
     layout: 'showcase',
     items: [
@@ -72,6 +72,20 @@ const LEFT_MENUS: NavMenu[] = [
         path: '/features',
         lottieSrc: '/animations/lottie-animation-2.json',
         frameClass: 'from-[#3b82f6]/20 via-[#1a2242]/40 to-[#0e0e14]',
+      },
+      {
+        title: 'Transparency Mode',
+        subtitle: 'Adjust window opacity to see apps behind InviSurf',
+        path: '/features',
+        lottieSrc: '/animations/lottie-animation-4.json',
+        frameClass: 'from-[#8b5cf6]/25 via-[#1f1640]/40 to-[#0e0e14]',
+      },
+      {
+        title: 'Click-Through Mode',
+        subtitle: 'Click straight through InviSurf to apps underneath',
+        path: '/features',
+        lottieSrc: '/animations/lottie-animation-5.json',
+        frameClass: 'from-[#06b6d4]/20 via-[#16223d]/40 to-[#0e0e14]',
       },
     ],
   },
@@ -234,7 +248,7 @@ export default function Navigation({
                         transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                         className={`absolute top-full pt-3 z-50 ${
                           isShowcase
-                            ? 'left-1/2 -translate-x-1/2 w-[500px]'
+                            ? 'left-1/2 -translate-x-1/2 w-[560px] max-w-[calc(100vw-2rem)]'
                             : 'left-0 w-[290px]'
                         }`}
                       >
