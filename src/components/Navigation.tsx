@@ -191,7 +191,13 @@ export default function Navigation({
             id="brand_logo"
             aria-label="InviSurf Home"
           >
-            <Logo size={40} theme={theme} />
+            <LottieAnimation
+              src="/animations/invisurf-logo-animation.json"
+              loop={false}
+              autoplay={true}
+              ariaLabel="InviSurf logo"
+              className="w-10 h-10 flex-shrink-0"
+            />
             <span className="font-display text-white font-semibold text-xl tracking-[-0.02em] leading-none">
               InviSurf
             </span>
